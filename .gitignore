@@ -1,0 +1,6 @@
+# Cosas locales que no van al repo (respaldos de Traktor, plantillas de fabrica de NI, logs, manual)
+privado/
+*.log
+__pycache__/
+.venv/
+.DS_Store
