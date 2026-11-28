@@ -1,7 +1,8 @@
-"""Ajusta 'Traktor Settings.tsi' (con Traktor CERRADO):
-- Audio a MIXSTREAM PRO GO Audio, Master 1/2 y Monitor (audifonos) 3/4.
-- Reemplaza el dispositivo 'Mixstream Pro Go vX (Claude)' por el del .tsi nuevo (o lo agrega).
-Uso: python3 ajustar_settings.py <Traktor Settings.tsi> <Mixstream-Pro-Go-vN.tsi>
+"""Updates 'Traktor Settings.tsi' (with Traktor CLOSED):
+- Audio device MIXSTREAM PRO GO Audio, Master 1/2 and Monitor (headphones) 3/4.
+- Replaces every 'Mixstream Pro Go ...' controller with the one from the new .tsi (or adds it),
+  so the mapping is never loaded twice.
+Usage: python3 update_settings.py <Traktor Settings.tsi> <Mixstream-Pro-Go-vN.tsi>
 """
 import sys, re, base64, struct
 
@@ -60,4 +61,4 @@ setv('Routing.Out.Internal.Master.Right', 1, 1)
 setv('Routing.Out.Internal.Monitor.Left', 2, 1)
 setv('Routing.Out.Internal.Monitor.Right', 3, 1)
 open(SET, 'w', encoding='utf-8').write(xml)
-print('dispositivos antes', len(devl), 'quitados', removed, 'ahora', len(devl2), '| nuevo:', comment(new_dev))
+print('devices before', len(devl), 'removed', removed, 'now', len(devl2), '| new:', comment(new_dev))

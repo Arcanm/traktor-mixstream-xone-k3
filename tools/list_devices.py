@@ -1,3 +1,6 @@
+"""Lists the controllers stored in a 'Traktor Settings.tsi' (useful to spot duplicates).
+Usage: python3 list_devices.py <Traktor Settings.tsi>
+"""
 import sys,re,base64,struct
 x=open(sys.argv[1],encoding='utf-8').read()
 v=re.search(r'Name="DeviceIO.Config.Controller" Type="3" Value="([^"]*)"',x).group(1); b=base64.b64decode(v)

@@ -2,19 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.mixstream.traductor</string>
+  <key>Label</key><string>com.mixstream.translator</string>
   <key>ProgramArguments</key>
   <array>
     <string>HOMEDIR/Scripts/mixstream/.venv/bin/python</string>
     <string>-u</string>
-    <string>HOMEDIR/Scripts/mixstream/traductor.py</string>
+    <string>HOMEDIR/Scripts/mixstream/translator.py</string>
   </array>
   <key>WorkingDirectory</key><string>HOMEDIR/Scripts/mixstream</string>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>1</integer>
   <key>ProcessType</key><string>Interactive</string>
-  <key>StandardOutPath</key><string>HOMEDIR/Scripts/mixstream/traductor.log</string>
-  <key>StandardErrorPath</key><string>HOMEDIR/Scripts/mixstream/traductor.log</string>
+  <key>StandardOutPath</key><string>HOMEDIR/Scripts/mixstream/translator.log</string>
+  <key>StandardErrorPath</key><string>HOMEDIR/Scripts/mixstream/translator.log</string>
 </dict>
 </plist>

@@ -1,229 +1,236 @@
-# Numark Mixstream Pro Go para Traktor Pro 4
+# Numark Mixstream Pro Go for Traktor Pro 4
 
-Mapeo completo de la **Numark Mixstream Pro Go** como controlador de **Traktor Pro 4** en macOS: mixer, browser, plato con scratch, pitch, pads con sus cuatro modos, luces y efectos. Incluye un traductor MIDI en Python que hace lo que Traktor no puede leer directo de la consola.
+A complete mapping that turns the **Numark Mixstream Pro Go** into a **Traktor Pro 4** controller on macOS: mixer, browser, platters with scratch, pitch, pads with all four modes, LEDs and effects. It includes a small Python MIDI translator that handles what Traktor cannot read straight from the console.
 
-![Diagrama de la Mixstream Pro Go con los números del manual](docs/mixstream-pro-go.svg)
+Free to use. As far as we know there was no working Traktor mapping for this console anywhere, so here is one.
 
-**Mapa interactivo:** abre [`docs/index.html`](docs/index.html) en el navegador. Tocas un control y te dice qué hace en Traktor; con el botón Shift ves las funciones secundarias, y con el selector de modo ves qué hace cada pad en cada banco. Los números del diagrama son los del manual oficial (*Mixstream Pro, Mixstream Pro+, Mixstream Pro Go User Guide v3.3.0*, sección Top Panel).
+![Diagram of the Mixstream Pro Go with the manual's numbers](docs/mixstream-pro-go.svg)
 
-> La pantalla de la Mixstream no funciona con Traktor. Todo lo demás de esta página sí está mapeado, salvo lo que se marca como "no mapeado".
+**Interactive map:** open [`docs/index.html`](docs/index.html) in your browser (English, with a switch to Spanish). Tap any control to see what it does in Traktor, turn on Shift to see the secondary functions, and pick a pad mode to see what each pad does in each bank. The numbers on the diagram match the official manual (*Mixstream Pro, Mixstream Pro+, Mixstream Pro Go User Guide v3.3.0*, Top Panel section).
 
-## Cómo funciona
+> The Mixstream's touchscreen does not work with Traktor. Everything else on this page is mapped, unless it says otherwise.
+
+## How it works
 
 ```
-Mixstream Pro Go ──USB MIDI──▶ traductor.py ──puerto virtual "Mixstream Traktor"──▶ Traktor Pro 4
-        ▲                           │                                                   │
-        └────────── luces (LEDs) ◀──┴──────────────── estado de Traktor ◀────────────────┘
+Mixstream Pro Go ──USB MIDI──▶ translator.py ──virtual port "Mixstream Traktor"──▶ Traktor Pro 4
+        ▲                           │                                                 │
+        └─────────── LEDs ◀─────────┴──────────────── Traktor state ◀──────────────────┘
 ```
 
-La consola manda la posición del plato como un valor **absoluto** de 14 bits, y Traktor solo entiende jogs **relativos**. El traductor:
+The console sends the platter position as an **absolute** 14-bit value, and Traktor only understands **relative** jogs. The translator:
 
-- convierte el plato a relativo y manda el pitch fader en 14 bits;
-- lleva el modo de los pads (Cue, Saved Loop, Auto Loop, Roll), los dos bancos y Shift, y le manda a Traktor notas virtuales en los canales MIDI 11 y 12;
-- lleva el browser por niveles (canciones y carpetas) con Back y el encoder;
-- maneja las luces de Play, Cue, Sync, Scratch Mode, efectos y pads;
-- prende el Flux de Traktor mientras tocas el plato en smart scratch;
-- detecta el doble toque en Load (instant double) y los rangos de pitch como en Engine (4, 8, 10, 20, 50 y 100 %).
+- turns the platter into relative steps and sends the pitch fader as 14 bits;
+- keeps the pad mode (Cue, Saved Loop, Auto Loop, Roll), both banks and Shift, and sends Traktor virtual notes on MIDI channels 11 and 12;
+- runs a level-by-level browser (tracks and folders) with Back and the encoder;
+- drives the Play, Cue, Sync, Scratch Mode, effects and pad LEDs;
+- turns Traktor's Flux on while you touch the platter in smart scratch;
+- detects the double tap on Load (instant double) and sets Engine-style pitch ranges (4, 8, 10, 20, 50 and 100 %).
 
-El traductor crea su propio puerto MIDI virtual, así que **no hace falta el IAC Driver** ni ningún driver para la Mixstream en Mac.
+The translator creates its own virtual MIDI port, so you **don't need the IAC Driver** or any driver for the Mixstream on a Mac.
 
-## Requisitos
+## Requirements
 
-- Mac con macOS (probado en Mac Studio con Apple Silicon).
-- Traktor Pro 4 (probado con la 4.5.1).
-- Python 3 (sirve el que viene con las Command Line Tools de Xcode) con `mido` y `python-rtmidi` (ver [`traductor/requirements.txt`](traductor/requirements.txt)).
-- La Mixstream Pro Go conectada por USB y en modo computadora: en la pantalla de la consola toca el ícono de computadora de la barra de arriba (manual, sección *Computer Mode*). En macOS aparece como puerto MIDI `MIXSTREAM PRO GO` y como dispositivo de audio `MIXSTREAM PRO GO Audio`.
+- A Mac with macOS (tested on a Mac Studio with Apple Silicon).
+- Traktor Pro 4 (tested with 4.5.1).
+- Python 3 (the one from Xcode Command Line Tools works) with `mido` and `python-rtmidi` (see [`translator/requirements.txt`](translator/requirements.txt)).
+- The Mixstream Pro Go connected over USB and in computer mode: on the console's screen, tap the computer icon in the top bar (manual, *Computer Mode* section). macOS then shows the MIDI port `MIXSTREAM PRO GO` and the audio device `MIXSTREAM PRO GO Audio`.
 
-## Instalación
+## Installation
 
-### 1. Traductor
+### 1. Translator
 
 ```bash
 mkdir -p ~/Scripts/mixstream
-cp traductor/traductor.py traductor/requirements.txt ~/Scripts/mixstream/
+cp translator/translator.py translator/requirements.txt ~/Scripts/mixstream/
 cd ~/Scripts/mixstream
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Pruébalo a mano con la consola conectada (Ctrl+C para salir):
+Try it by hand with the console connected (Ctrl+C to quit):
 
 ```bash
-.venv/bin/python -u traductor.py
-# Debe decir: Traductor activo. Ctrl+C para salir.
+.venv/bin/python -u translator.py
+# It should print: Translator running. Ctrl+C to quit.
 ```
 
-### 2. Que arranque solo (LaunchAgent)
+### 2. Start it automatically (LaunchAgent)
 
-El LaunchAgent arranca el traductor al iniciar sesión y lo vuelve a levantar en uno o dos segundos si se cae o si desconectas y reconectas la Mixstream. Si la consola no está conectada, el traductor se cierra y launchd lo reintenta hasta que aparece.
+The LaunchAgent starts the translator when you log in and brings it back within a second or two if it crashes or if you unplug and replug the Mixstream. If the console is not connected, the translator exits and launchd keeps retrying until it shows up.
 
 ```bash
-sed "s|HOMEDIR|$HOME|g" traductor/com.mixstream.traductor.plist > ~/Library/LaunchAgents/com.mixstream.traductor.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mixstream.traductor.plist
-launchctl print gui/$(id -u)/com.mixstream.traductor | grep state   # state = running
-tail ~/Scripts/mixstream/traductor.log
+sed "s|HOMEDIR|$HOME|g" translator/com.mixstream.translator.plist > ~/Library/LaunchAgents/com.mixstream.translator.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mixstream.translator.plist
+launchctl print gui/$(id -u)/com.mixstream.translator | grep state   # state = running
+tail ~/Scripts/mixstream/translator.log
 ```
 
-Si instalaste el traductor en otra carpeta, cambia las rutas dentro del `.plist`. No corras el traductor a mano mientras el LaunchAgent está activo, porque habría dos copias peleando por el puerto.
+If you installed the translator somewhere else, change the paths inside the `.plist`. Don't run the translator by hand while the LaunchAgent is active, or two copies will fight over the port.
 
-### 3. Importar el mapeo en Traktor
+### 3. Import the mapping into Traktor
 
-1. Abre Traktor y ve a **Preferences > Controller Manager**.
-2. Debajo de **Device** da clic en **Add...**, elige **Import TSI > Import Other...** y abre [`mapeo/Mixstream-Pro-Go-v20.tsi`](mapeo/Mixstream-Pro-Go-v20.tsi).
-3. En **In-Port** y **Out-Port** elige **Mixstream Traktor** (el puerto del traductor, no `MIXSTREAM PRO GO`).
-4. Importa el mapeo **una sola vez**. Si hay dos dispositivos "Mixstream Pro Go" en la lista, cada mensaje llega doble: Play, Sync y los botones que prenden y apagan se cancelan solos y el encoder salta de dos en dos. Borra los repetidos.
+1. Open Traktor and go to **Preferences > Controller Manager**.
+2. Under **Device**, click **Add...**, choose **Import TSI > Import Other...** and open [`mapping/Mixstream-Pro-Go-v20.tsi`](mapping/Mixstream-Pro-Go-v20.tsi).
+3. Set **In-Port** and **Out-Port** to **Mixstream Traktor** (the translator's port, not `MIXSTREAM PRO GO`).
+4. Import the mapping **only once**. If there are two "Mixstream Pro Go" devices in the list, every message arrives twice: Play, Sync and the other on/off buttons cancel themselves and the encoder jumps two steps at a time. Delete the duplicates.
 
-Referencia de Native Instruments: [How to Set Up a Generic MIDI Controller in Traktor](https://support.native-instruments.com/support/solutions/articles/69000879394-how-to-set-up-a-generic-midi-controller-in-traktor).
+Native Instruments reference: [How to Set Up a Generic MIDI Controller in Traktor](https://support.native-instruments.com/support/solutions/articles/69000879394-how-to-set-up-a-generic-midi-controller-in-traktor).
 
 ### 4. Audio
 
-En **Preferences > Audio Setup** elige **MIXSTREAM PRO GO Audio**. En **Preferences > Output Routing** deja el Mixing Mode en **Internal**, **Output Master** en las salidas **1/2** y **Output Monitor** (audífonos) en **3/4**. Traktor guarda el routing por dispositivo de audio, así que revísalo si cambias de tarjeta de sonido.
+In **Preferences > Audio Setup**, choose **MIXSTREAM PRO GO Audio**. In **Preferences > Output Routing**, set Mixing Mode to **Internal**, **Output Master** to outputs **1/2** and **Output Monitor** (headphones) to **3/4**. Traktor stores the routing per audio device, so check it again if you switch sound cards.
 
-### 5. Layouts para el botón View
+### 5. Layouts for the View button
 
-View cambia entre los layouts **Mixer** y **Parallel**, y Shift+View abre **Browser**. El mapeo los elige por su posición en el Layout Manager de Traktor (Essential, Extended, Browser, Mixer, Parallel, Preparation). Si cambiaste el orden o borraste alguno, View va a caer en otro layout.
+View switches between the **Mixer** and **Parallel** layouts, and Shift+View opens **Browser**. The mapping picks them by their position in Traktor's Layout Manager (Essential, Extended, Browser, Mixer, Parallel, Preparation). If you reordered or deleted any of them, View will land on a different layout.
 
-## Qué hace cada control
+## What each control does
 
-Los nombres son los del manual oficial de la Mixstream. En [`docs/index.html`](docs/index.html) está lo mismo en versión interactiva, y en [`docs/tabla-midi.md`](docs/tabla-midi.md) los mensajes MIDI que manda cada control.
+Names come from the official Mixstream manual. [`docs/index.html`](docs/index.html) has the same information in interactive form, and [`docs/midi-table.md`](docs/midi-table.md) lists the MIDI messages each control sends.
 
 **Browser**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 2 | Browse Knob | Girar: sube y baja en la lista de canciones. Si presionaste Back (LED de Back prendido) se mueve por las carpetas. Presionar estando en carpetas: abre la carpeta y te quedas en carpetas. Presionar otra vez sin girar: regresas a la lista de canciones. | Shift + girar: se mueve por las carpetas sin pasar por Back. |
-| 3 · 4 | Load 1 / Load 2 | Carga la canción seleccionada en el Deck 1 (Load 1) o en el Deck 2 (Load 2). Doble toque rápido (menos de 0.4 s): instant double, copia la canción que suena en el otro deck, en la misma posición. | — |
-| 5 | Back | Pasa la navegación a las carpetas (se prende el LED de Back). Si ya estás en carpetas, cierra la carpeta abierta. | — |
-| 6 | View | Cambia el layout de Traktor entre Mixer y Parallel. | Shift + View: abre el layout Browser (lista grande). Al presionar View otra vez regresas al layout que tenías. |
-| 7 | Lighting | Agrega o quita la canción seleccionada de la lista de Preparación (Preparation) de Traktor. | — |
-| 8 | Control Center | Empieza o detiene la grabación del set con el Audio Recorder de Traktor. El LED se queda prendido mientras graba. | — |
+| 2 | Browse Knob | Turn: move up and down the track list. After pressing Back (Back LED on) it moves through the folders. Push while in folders: opens the folder and you stay in folders. Push again without turning: back to the track list. | Shift + turn: moves through the folders without going through Back. |
+| 3 · 4 | Load 1 / Load 2 | Loads the selected track to Deck 1 (Load 1) or Deck 2 (Load 2). Quick double tap (under 0.4 s): instant double, copies the track playing on the other deck at the same position. | — |
+| 5 | Back | Switches browsing to the folders (the Back LED lights up). If you are already in folders, it closes the open folder. | — |
+| 6 | View | Switches the Traktor layout between Mixer and Parallel. | Shift + View: opens the Browser layout (big track list). Press View again to go back to the layout you had. |
+| 7 | Lighting | Adds or removes the selected track from Traktor's Preparation list. | — |
+| 8 | Control Center | Starts or stops recording your set with Traktor's Audio Recorder. The LED stays on while recording. | — |
 
 **Mixer**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 10 | Channel Level | Gain del canal en Traktor. | — |
-| 11 | Channel EQ | EQ del canal en Traktor: agudos (High), medios (Mid) y graves (Low). | — |
-| 12 | Filter | Filtro del canal (Mixer FX Filter de Traktor). Se prende solo al moverlo. Al centro no filtra; a la izquierda quita agudos, a la derecha quita graves. | — |
-| 15 | Channel Fader | Volumen del canal en Traktor. | — |
-| 16 | Crossfader | Crossfader de Traktor entre el Deck 1 y el Deck 2. | — |
-| 17 | Main Level Meters | No están mapeados en Traktor. | — |
-| 18 | Headphone Preview | Manda el canal a los audífonos (Cue de Traktor). El LED muestra si está activo. | — |
+| 10 | Channel Level | Channel gain in Traktor. | — |
+| 11 | Channel EQ | Channel EQ in Traktor: highs (High), mids (Mid) and lows (Low). | — |
+| 12 | Filter | Channel filter (Traktor's Mixer FX Filter). It turns on by itself when you move it. Centered it does nothing; left cuts the highs, right cuts the lows. | — |
+| 15 | Channel Fader | Channel volume in Traktor. | — |
+| 16 | Crossfader | Traktor's crossfader between Deck 1 and Deck 2. | — |
+| 17 | Main Level Meters | They work. The console drives them itself, so they are not part of the Traktor mapping. | — |
+| 18 | Headphone Preview | Sends the channel to the headphones (Traktor Cue). The LED shows when it is on. | — |
 
-**Audífonos**
+**Headphones**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 19 | Headphone Mix | Mezcla entre el Cue y el Master en los audífonos (Traktor). | — |
-| 20 | Headphone Volume | Volumen de los audífonos (Traktor). | — |
+| 19 | Headphone Mix | Blend between Cue and Master in the headphones (Traktor). | — |
+| 20 | Headphone Volume | Headphone volume (Traktor). | — |
 
-**Efectos**
+**Effects**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 13 | FX Select | Echo, Flanger, Delay y Phaser: pone ese efecto en las FX Unit 1 y 2 de Traktor (Echo usa el Delay T3). El último que presionaste se queda con luz fuerte y los demás tenues. | — |
-| 14 | Effects Toggle | Hacia adelante (se queda): prende la FX Unit del deck con el efecto elegido y Dry/Wet al 60 %. Hacia ti (momentáneo): lo mismo, solo mientras lo sostienes. Al centro: apagado. Deck 1 usa la FX Unit 1 y Deck 2 la FX Unit 2. | — |
+| 13 | FX Select | Echo, Flanger, Delay and Phaser: loads that effect in Traktor's FX Units 1 and 2 (Echo uses Delay T3). The last one pressed stays bright and the others dim. | — |
+| 14 | Effects Toggle | Away from you (latched): turns on the deck's FX Unit with the selected effect and Dry/Wet at 60 %. Toward you (momentary): the same, only while you hold it. Center: off. Deck 1 uses FX Unit 1 and Deck 2 uses FX Unit 2. | — |
 
 **Deck**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 9 | Shift | Mantenlo presionado para usar las funciones secundarias. Usa el Shift del mismo deck que el control. | — |
-| 21 | Platter | Tocando la parte de arriba: scratch, según el modo del botón Scratch Mode. Girando la orilla: pitch bend (acelera o frena un poco). Con Scratch Mode apagado, todo el plato hace pitch bend. | — |
-| 22 | Scratch Mode | Tres estados, como en Engine. Luz fuerte: smart scratch (Flux de Traktor, al soltar el plato la canción sigue donde iba). Luz tenue: scratch normal, como vinilo. Presionar alterna entre los dos. | Shift + Scratch Mode: apaga el scratch (luz apagada) y el plato solo hace pitch bend. Presionar otra vez regresa a smart. |
-| 23 | Sync / Sync Off | Prende o apaga Sync. Luz fuerte = prendido, tenue = apagado. | Shift + Sync: prende o apaga Keylock. |
-| 24 | Cue / Previous | Cue de Traktor. La luz está fuerte en pausa y tenue mientras suena. | Shift + Cue: regresa al inicio del track. |
-| 25 | Play/Pause | Play y pausa. La luz se queda fija mientras suena y parpadea en pausa. | Shift + Play: stutter, regresa al cue y sigue tocando. |
-| 26 | Pitch Fader | Tempo del deck, con 14 bits de resolución. Arriba es menos, abajo es más. El tempo sigue al fader de inmediato (sin soft takeover). | — |
-| 27 | Pitch Bend – / + | Mientras lo sostienes baja (–) o sube (+) la velocidad un momento. | Shift + Pitch Bend: cambia el rango del Pitch Fader entre 4, 8, 10, 20, 50 y 100 %. – baja el rango, + lo sube. |
+| 9 | Shift | Hold it to use the secondary functions. Use the Shift on the same deck as the control. | — |
+| 21 | Platter | Touching the top: scratch, depending on the Scratch Mode button. Turning the outer edge: pitch bend (speeds up or slows down a little). With Scratch Mode off, the whole platter bends. | — |
+| 22 | Scratch Mode | Three states, like Engine. Bright: smart scratch (Traktor Flux: when you let go, the track carries on where it would have been). Dim: normal scratch, like vinyl. Pressing switches between the two. | Shift + Scratch Mode: turns scratch off (LED off) and the platter only bends. Press again to go back to smart. |
+| 23 | Sync / Sync Off | Turns Sync on or off. Bright = on, dim = off. | Shift + Sync: turns Keylock on or off. |
+| 24 | Cue / Previous | Traktor Cue. The LED is bright when paused and dim while playing. | Shift + Cue: back to the start of the track. |
+| 25 | Play/Pause | Play and pause. The LED is solid while playing and blinks when paused. | Shift + Play: stutter, jumps back to the cue and keeps playing. |
+| 26 | Pitch Fader | Deck tempo with 14-bit resolution. Up is minus, down is plus. The tempo follows the fader right away (no soft takeover). | — |
+| 27 | Pitch Bend – / + | Slows down (–) or speeds up (+) for a moment while you hold it. | Shift + Pitch Bend: changes the Pitch Fader range between 4, 8, 10, 20, 50 and 100 %. – lowers the range, + raises it. |
 
 **Pads**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 28 | Performance Pads | Hacen algo distinto según el modo de pads (Cue, Saved Loop, Auto Loop o Roll). Presiona el botón del modo otra vez para el banco 2 (la luz del modo parpadea). | En modo Cue, Shift + pad borra ese hot cue. |
-| 29 | Cue (modo) | Modo Cue. Banco 1 = hot cues 1–4, banco 2 = hot cues 5–8. El pad pone el hot cue si está vacío o salta a él; la luz fuerte indica que hay cue. | Shift + pad: borra ese hot cue. |
-| 30 | Saved Loop (modo) | Loop manual. Banco 1: pad 1 marca el inicio y luego el final del loop (se queda prendido mientras el loop está activo), pad 2 reloop (prende o apaga el último loop), pad 3 loop a la mitad, pad 4 loop al doble. Banco 2: beatjump –4, +4, –8 y +8 beats (si hay loop activo, lo mueve). | — |
-| 31 | Auto Loop (modo) | Banco 1: loops de 4, 8, 16 y 32 beats. Banco 2: 1/8, 1/4, 1/2 y 1 beat. El mismo pad otra vez apaga el loop. | — |
-| 32 | Roll (modo) | Loop roll mientras sostienes el pad. Banco 1: 1/16, 1/8, 1/4 y 1/2 beat. Banco 2: 1, 2, 4 y 8 beats. Shift + Roll (Sampler en Engine) no está mapeado. | — |
+| 28 | Performance Pads | They do something different in each pad mode (Cue, Saved Loop, Auto Loop or Roll). Press the mode button again for bank 2 (the mode LED blinks). | In Cue mode, Shift + pad deletes that hot cue. |
+| 29 | Cue (mode) | Cue mode. Bank 1 = hot cues 1–4, bank 2 = hot cues 5–8. A pad sets the hot cue if it is empty or jumps to it; a bright pad means there is a cue. | Shift + pad: deletes that hot cue. |
+| 30 | Saved Loop (mode) | Manual loop. Bank 1: pad 1 sets the loop start and then the end (it stays lit while the loop is active), pad 2 reloop (turns the last loop on or off), pad 3 halves the loop, pad 4 doubles it. Bank 2: beatjump –4, +4, –8 and +8 beats (moves the loop if one is active). | — |
+| 31 | Auto Loop (mode) | Bank 1: 4, 8, 16 and 32 beat loops. Bank 2: 1/8, 1/4, 1/2 and 1 beat. The same pad again turns the loop off. | — |
+| 32 | Roll (mode) | Loop roll while you hold the pad. Bank 1: 1/16, 1/8, 1/4 and 1/2 beat. Bank 2: 1, 2, 4 and 8 beats. Shift + Roll (Sampler in Engine) is not mapped. | — |
 
-**Centro**
+**Center**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 1 | Touchscreen | No funciona con Traktor. La pantalla solo trabaja con Engine DJ. | — |
+| 1 | Touchscreen | Does not work with Traktor. The screen only works with Engine DJ. | — |
 
-**Consola**
+**Console**
 
-| # | Control | Qué hace en Traktor | Con Shift |
+| # | Control | What it does in Traktor | With Shift |
 |---|---|---|---|
-| 33 | Speakers | Bocinas de la consola. Suenan igual que la salida Main. | — |
-| 34 | Main Level | Volumen de la salida Main. Es control de la consola, no está mapeado en Traktor. | — |
-| 35 | Speaker Level | Volumen de las bocinas. Es control de la consola, no está mapeado en Traktor. | — |
+| 33 | Speakers | The console's built-in speakers. They play the same audio as the Main output. | — |
+| 34 | Main Level | Volume of the Main output. It works: it is a console control, so it is not part of the Traktor mapping. | — |
+| 35 | Speaker Level | Volume of the built-in speakers. It works: it is a console control, so it is not part of the Traktor mapping. | — |
 
-### Pads por modo y banco
+### Pads by mode and bank
 
-Presiona el botón del modo una vez para el banco 1 y otra vez para el banco 2 (en el banco 2 la luz del modo parpadea).
+Press a mode button once for bank 1 and again for bank 2 (in bank 2 the mode LED blinks).
 
-| Modo | Banco | Pad 1 | Pad 2 | Pad 3 | Pad 4 |
+| Mode | Bank | Pad 1 | Pad 2 | Pad 3 | Pad 4 |
 |---|---|---|---|---|---|
 | Cue | 1 | Hot cue 1 | Hot cue 2 | Hot cue 3 | Hot cue 4 |
 | Cue | 2 | Hot cue 5 | Hot cue 6 | Hot cue 7 | Hot cue 8 |
-| Saved Loop | 1 | Inicio y luego fin del loop | Reloop (prende o apaga el último loop) | Loop ÷2 | Loop ×2 |
+| Saved Loop | 1 | Loop start, then loop end | Reloop (last loop on/off) | Loop ÷2 | Loop ×2 |
 | Saved Loop | 2 | Beatjump –4 | Beatjump +4 | Beatjump –8 | Beatjump +8 |
 | Auto Loop | 1 | 4 beats | 8 beats | 16 beats | 32 beats |
 | Auto Loop | 2 | 1/8 | 1/4 | 1/2 | 1 beat |
 | Roll | 1 | 1/16 | 1/8 | 1/4 | 1/2 |
 | Roll | 2 | 1 beat | 2 beats | 4 beats | 8 beats |
 
-En modo Cue, **Shift + pad** borra ese hot cue. En Auto Loop el mismo pad otra vez apaga el loop. Roll dura mientras sostienes el pad.
+In Cue mode, **Shift + pad** deletes that hot cue. In Auto Loop, the same pad again turns the loop off. Roll lasts while you hold the pad.
 
-## Lo que no funciona o no está mapeado
+## Handled by the console, not by Traktor
 
-- La pantalla (Touchscreen): solo trabaja con Engine DJ.
-- Main Level Meters, Main Level y Speaker Level: son de la consola, no pasan por Traktor.
-- Shift + Browse Knob (en Engine manda a la lista Prepare): en este mapeo eso lo hace el botón Lighting.
-- Shift + Roll (Sampler en Engine).
-- Presionar el Browse Knob estando en la lista de canciones no hace nada (para cargar usa Load 1 / Load 2).
-- Saved Loop no guarda loops en los pads como en Engine: aquí es un loop manual (Traktor comparte los 8 lugares entre hot cues y loops).
+These work, but the console handles them itself, so they are not part of the mapping:
 
-## Desinstalar
+- **Main Level Meters**, **Main Level** and **Speaker Level**.
+
+## Not mapped
+
+- The touchscreen: it only works with Engine DJ.
+- Shift + Browse Knob (Prepare list in Engine): in this mapping the Lighting button does that.
+- Shift + Roll (Sampler in Engine).
+- Pushing the Browse Knob in the track list does nothing (use Load 1 / Load 2 to load).
+- Saved Loop does not store loops on the pads like Engine. Here it is a manual loop, because Traktor shares its 8 slots between hot cues and loops.
+
+## Uninstall
 
 ```bash
-launchctl bootout gui/$(id -u)/com.mixstream.traductor
-rm ~/Library/LaunchAgents/com.mixstream.traductor.plist
+launchctl bootout gui/$(id -u)/com.mixstream.translator
+rm ~/Library/LaunchAgents/com.mixstream.translator.plist
 rm -r ~/Scripts/mixstream
 ```
 
-Y en Traktor borra el dispositivo en Preferences > Controller Manager.
+Then remove the device in Traktor under Preferences > Controller Manager.
 
-## Qué hay en el repo
+## What's in the repository
 
-| Carpeta | Qué tiene |
+| Folder | Contents |
 |---|---|
-| `mapeo/` | El mapeo final para Traktor (v20). |
-| `traductor/` | El traductor MIDI, sus dependencias y la plantilla del LaunchAgent. |
-| `docs/` | Mapa interactivo (`index.html`), diagrama (`mixstream-pro-go.svg`), tabla MIDI y el script que los genera (`generar_docs.py`). |
-| `herramientas/` | Scripts usados para construir y probar el mapeo (ver abajo). |
+| `mapping/` | The Traktor mapping (v20). |
+| `translator/` | The MIDI translator, its dependencies and the LaunchAgent template. |
+| `docs/` | Interactive map (`index.html`), diagram (`mixstream-pro-go.svg`), MIDI table and the script that builds them (`build_docs.py`). |
+| `tools/` | Scripts used to build and test the mapping (see below). |
 
-### Herramientas
+### Tools
 
-- `build_tsi.py`: genera el `.tsi` en Python clonando entradas de las plantillas de fábrica de Traktor (Pioneer DDJ-FLX4 y DDJ-T1). Usa la librería [py-ni-traktor-tsi](https://github.com/troshab/py-ni-traktor-tsi). Uso: `python3 build_tsi.py <flx4.bin> <salida.tsi> <ddj-t1.bin>`. Los `.bin` se sacan de los `.tsi` de fábrica con `extraer_blob.py`. Esas plantillas son de Native Instruments y no vienen en el repo.
-- `extraer_blob.py`: saca el bloque binario del controlador de un `.tsi`.
-- `ajustar_settings.py`: con Traktor cerrado, cambia el mapeo dentro de `Traktor Settings.tsi`, quita los repetidos y pone el audio en la Mixstream (Master 1/2, Monitor 3/4).
-- `listar.py`: lista los controladores que tiene `Traktor Settings.tsi` (sirve para ver si hay repetidos).
-- `aplicar_al_cerrar.sh`: espera a que cierres Traktor, respalda tu configuración, aplica una versión nueva del mapeo y vuelve a abrir Traktor.
-- `monitor.py`, `captura2.py`, `verifica.py`: capturan lo que manda la consola o el traductor a un log.
-- `enviar.py`: manda mensajes MIDI de prueba al traductor por el puerto virtual `Mixstream Prueba`.
+- `build_tsi.py`: builds the `.tsi` in Python by cloning entries from Traktor's factory templates (Pioneer DDJ-FLX4 and DDJ-T1). It uses the [py-ni-traktor-tsi](https://github.com/troshab/py-ni-traktor-tsi) library. Usage: `python3 build_tsi.py <ddj-flx4.bin> <output.tsi> <ddj-t1.bin>`. Get the `.bin` files from the factory `.tsi` files with `extract_blob.py`. Those templates belong to Native Instruments and are not included.
+- `extract_blob.py`: extracts the controller blob from a `.tsi` file.
+- `update_settings.py`: with Traktor closed, swaps the mapping inside `Traktor Settings.tsi`, removes duplicates and sets the audio to the Mixstream (Master 1/2, Monitor 3/4).
+- `list_devices.py`: lists the controllers in `Traktor Settings.tsi` (handy for spotting duplicates).
+- `apply_on_close.sh`: waits until you close Traktor, backs up your settings, loads a new version of the mapping and opens Traktor again. Edit the paths at the top first.
+- `monitor.py`, `capture_buttons.py`, `verify.py`: log what the console or the translator sends.
+- `send_test.py`: sends test MIDI messages to the translator through the virtual port `Mixstream Test`.
 
-Para regenerar el mapa interactivo y el diagrama después de cambiar algo: `python3 docs/generar_docs.py`.
+To rebuild the interactive map and the diagram after a change: `python3 docs/build_docs.py`.
 
-## Créditos
+## Credits
 
-- La tabla MIDI de la consola se capturó en el hardware y se comparó con el mapeo público *Numark Mixstream Pro* de [Mixxx](https://mixxx.org).
-- Los nombres y la numeración de los controles vienen del manual oficial de Numark (*User Guide v3.3.0*).
-- El diagrama es un dibujo propio y simplificado. No usa fotos ni arte de Numark.
+- The console's MIDI table was captured on the hardware and checked against the public *Numark Mixstream Pro* mapping for [Mixxx](https://mixxx.org).
+- Control names and numbering come from Numark's official manual (*User Guide v3.3.0*).
+- The diagram is an original, simplified drawing. It uses no Numark photos or artwork.
 
-## Licencia
+## License
 
-[MIT](LICENSE). Numark, Mixstream y Engine DJ son marcas de inMusic; Traktor es marca de Native Instruments. Este proyecto no está afiliado ni respaldado por ninguna de las dos.
+[MIT](LICENSE). Numark, Mixstream and Engine DJ are trademarks of inMusic; Traktor is a trademark of Native Instruments. This project is not affiliated with or endorsed by either company.

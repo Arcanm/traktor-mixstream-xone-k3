@@ -1,20 +1,19 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mixstream Pro Go en Traktor</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Mapa interactivo del mapeo de la Numark Mixstream Pro Go para Traktor Pro 4: qué hace cada control y cada combinación con Shift.">
+<title>Mixstream Pro Go in Traktor</title>
+<meta name="description" content="Interactive map of the Numark Mixstream Pro Go mapping for Traktor Pro 4: what every control and every Shift combination does.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: consola dibujada arriba a todo lo ancho, panel de detalle y modos al lado (desktop) o abajo (telefono), tabla de referencia al final. */
+/* Layout: console drawing full width on top, detail panel and pad modes beside it (desktop) or below (phone), reference table at the end. */
 :root{
   --bg:#e9edf1; --surface:#ffffff; --fg:#13171c; --muted:#5a6573; --line:#d3d9e0;
   --accent:#0a7cc2; --accent-soft:#d9ecf8; --shift:#b86e00; --shift-soft:#fbecd2;
-  /* consola: negra en los dos temas */
+  /* console: black in both themes */
   --dev-body:#16191d; --dev-edge:#3a414a; --dev-plate:#1d2126; --dev-ctl:#2b3138; --dev-ctl-edge:#59636e;
   --dev-lbl:#9aa5b1; --dev-cap:#dfe5eb; --dev-led:#7fc4f5; --dev-led-shift:#ffb547; --dev-dot:#3a424b;
   --f-display:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -65,7 +64,7 @@ h1{font:700 clamp(30px,4.4vw,46px)/1.02 var(--f-display);letter-spacing:.01em;ma
 .padgrid div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center;font:600 14px var(--f-display);letter-spacing:.03em}
 .padgrid div.on{border-color:var(--accent);color:var(--accent)}
 body.shift-on .padgrid div.sh-on{border-color:var(--shift);color:var(--shift)}
-/* consola */
+/* console */
 .device .body{fill:var(--dev-body);stroke:var(--dev-edge);stroke-width:2}
 .device .plate{fill:var(--dev-plate);stroke:#2f353d}
 .device .brand{fill:#5d6772;font:600 11px var(--f-display);letter-spacing:3px;text-anchor:middle}
@@ -102,7 +101,7 @@ body.shift-on .device .ctl:not(.has-shift){opacity:.45}
 body.shift-on .device .ctl.has-shift .padtxt{fill:var(--dev-led-shift)}
 body.shift-on .device .ctl[data-info="shift"] .btn{fill:#5a3a08;stroke:var(--dev-led-shift)}
 @media (max-width:700px){table{min-width:0}thead{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr;border-bottom:1px solid var(--line)}tbody tr:last-child{border-bottom:0}td{border-bottom:0;padding:4px 14px}td.n{width:auto;padding-top:12px}td.c{width:auto;padding-top:10px;padding-left:0}tbody tr td:nth-child(3),tbody tr td:nth-child(4){grid-column:1/-1}tbody tr td:nth-child(4){padding-bottom:12px}tr.grp td{grid-column:1/-1}}
-/* tabla */
+/* table */
 .ref{display:grid;gap:12px}
 .ref h2{font:700 28px var(--f-display);margin:0}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
@@ -120,21 +119,29 @@ tr.grp td{background:var(--bg);font:600 12px var(--f-display);letter-spacing:.14
 footer{color:var(--muted);font-size:13px;max-width:80ch}
 footer a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lang button{padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
 
 
 <div class="wrap">
-  <header>
-    <div class="eyebrow">Mapeo v20 · Traktor Pro 4</div>
-    <h1>Numark Mixstream Pro Go en Traktor</h1>
-    <p class="lede">Toca cualquier control de la consola para ver qué hace en Traktor. Prende <b>Shift</b> para ver las funciones secundarias y cambia el modo de pads para ver qué hace cada pad. Los nombres y números son los del manual oficial de la Mixstream.</p>
+  <header class="top">
+    <div style="display:grid;gap:6px;min-width:0">
+      <div class="eyebrow" data-t="eyebrow"></div>
+      <h1 data-t="title"></h1>
+      <p class="lede" data-t="lede" data-html="1"></p>
+    </div>
+    <div class="seg-group lang" role="group" aria-label="Language / Idioma">
+      <button id="lang-en" data-lang="en" aria-pressed="true">English</button><button id="lang-es" data-lang="es" aria-pressed="false">Español</button>
+    </div>
   </header>
 
   <section class="stage">
     <div>
-      <div class="devbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" class="device" role="img" aria-label="Diagrama de la Numark Mixstream Pro Go con el mapeo de Traktor">
+      <div class="devbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" class="device" role="img" aria-label="Diagram of the Numark Mixstream Pro Go with the Traktor mapping">
 <defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4" class="dot"/></pattern><pattern id="ringpat" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.2" class="dot"/></pattern></defs>
 <rect class="body" x="1" y="1" width="1198" height="638" rx="22"/>
 <rect class="plate" x="410" y="10" width="380" height="620" rx="10"/>
@@ -152,10 +159,10 @@ footer a{color:var(--accent)}
 <g class="ctl" data-id="bendm1" data-info="bend" tabindex="0" role="button" aria-label="Pitch Bend – / +"><circle class="hit" cx="302" cy="401" r="15"/><circle class="btn" cx="302" cy="401" r="10"/><text class="cap" x="302" y="405">–</text></g>
 <g class="ctl" data-id="bendp1" data-info="bend" tabindex="0" role="button" aria-label="Pitch Bend – / +"><circle class="hit" cx="330" cy="401" r="15"/><circle class="btn" cx="330" cy="401" r="10"/><text class="cap" x="330" y="405">+</text></g>
 <g class="ctl" data-id="pitch1" data-info="pitch" tabindex="0" role="button" aria-label="Pitch Fader"><rect class="hit" x="354" y="366" width="36" height="140" rx="4"/><rect class="slot" x="370" y="372" width="4" height="128" rx="2"/><rect class="fcap" x="357" y="429" width="30" height="14" rx="2"/><line class="fline" x1="359" y1="436" x2="385" y2="436"/></g>
-<g class="ctl" data-id="mode-cue1" data-info="m-cue" tabindex="0" role="button" aria-label="Cue (modo)" data-mode="cue" data-deck="1"><rect class="hit" x="97" y="421" width="60" height="24" rx="4"/><rect class="btn" x="100" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="127.0" y="437.0">CUE</text></g>
-<g class="ctl" data-id="mode-saved1" data-info="m-saved" tabindex="0" role="button" aria-label="Saved Loop (modo)" data-mode="saved" data-deck="1"><rect class="hit" x="157" y="421" width="60" height="24" rx="4"/><rect class="btn" x="160" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="187.0" y="437.0">SAVED LOOP</text></g>
-<g class="ctl" data-id="mode-auto1" data-info="m-auto" tabindex="0" role="button" aria-label="Auto Loop (modo)" data-mode="auto" data-deck="1"><rect class="hit" x="217" y="421" width="60" height="24" rx="4"/><rect class="btn" x="220" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="247.0" y="437.0">AUTO LOOP</text></g>
-<g class="ctl" data-id="mode-roll1" data-info="m-roll" tabindex="0" role="button" aria-label="Roll (modo)" data-mode="roll" data-deck="1"><rect class="hit" x="277" y="421" width="60" height="24" rx="4"/><rect class="btn" x="280" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="307.0" y="437.0">ROLL</text></g>
+<g class="ctl" data-id="mode-cue1" data-info="m-cue" tabindex="0" role="button" aria-label="Cue (mode)" data-mode="cue" data-deck="1"><rect class="hit" x="97" y="421" width="60" height="24" rx="4"/><rect class="btn" x="100" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="127.0" y="437.0">CUE</text></g>
+<g class="ctl" data-id="mode-saved1" data-info="m-saved" tabindex="0" role="button" aria-label="Saved Loop (mode)" data-mode="saved" data-deck="1"><rect class="hit" x="157" y="421" width="60" height="24" rx="4"/><rect class="btn" x="160" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="187.0" y="437.0">SAVED LOOP</text></g>
+<g class="ctl" data-id="mode-auto1" data-info="m-auto" tabindex="0" role="button" aria-label="Auto Loop (mode)" data-mode="auto" data-deck="1"><rect class="hit" x="217" y="421" width="60" height="24" rx="4"/><rect class="btn" x="220" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="247.0" y="437.0">AUTO LOOP</text></g>
+<g class="ctl" data-id="mode-roll1" data-info="m-roll" tabindex="0" role="button" aria-label="Roll (mode)" data-mode="roll" data-deck="1"><rect class="hit" x="277" y="421" width="60" height="24" rx="4"/><rect class="btn" x="280" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="307.0" y="437.0">ROLL</text></g>
 <g class="ctl" data-id="pad1-0" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="0" data-deck="1"><rect class="hit" x="97" y="447" width="60" height="52" rx="4"/><rect class="pad" x="100" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="127.0" y="477.0"></text></g>
 <g class="ctl" data-id="pad1-1" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="1" data-deck="1"><rect class="hit" x="157" y="447" width="60" height="52" rx="4"/><rect class="pad" x="160" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="187.0" y="477.0"></text></g>
 <g class="ctl" data-id="pad1-2" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="2" data-deck="1"><rect class="hit" x="217" y="447" width="60" height="52" rx="4"/><rect class="pad" x="220" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="247.0" y="477.0"></text></g>
@@ -170,10 +177,10 @@ footer a{color:var(--accent)}
 <g class="ctl" data-id="bendm2" data-info="bend" tabindex="0" role="button" aria-label="Pitch Bend – / +"><circle class="hit" cx="1094" cy="401" r="15"/><circle class="btn" cx="1094" cy="401" r="10"/><text class="cap" x="1094" y="405">–</text></g>
 <g class="ctl" data-id="bendp2" data-info="bend" tabindex="0" role="button" aria-label="Pitch Bend – / +"><circle class="hit" cx="1122" cy="401" r="15"/><circle class="btn" cx="1122" cy="401" r="10"/><text class="cap" x="1122" y="405">+</text></g>
 <g class="ctl" data-id="pitch2" data-info="pitch" tabindex="0" role="button" aria-label="Pitch Fader"><rect class="hit" x="1146" y="366" width="36" height="140" rx="4"/><rect class="slot" x="1162" y="372" width="4" height="128" rx="2"/><rect class="fcap" x="1149" y="429" width="30" height="14" rx="2"/><line class="fline" x1="1151" y1="436" x2="1177" y2="436"/></g>
-<g class="ctl" data-id="mode-cue2" data-info="m-cue" tabindex="0" role="button" aria-label="Cue (modo)" data-mode="cue" data-deck="2"><rect class="hit" x="889" y="421" width="60" height="24" rx="4"/><rect class="btn" x="892" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="919.0" y="437.0">CUE</text></g>
-<g class="ctl" data-id="mode-saved2" data-info="m-saved" tabindex="0" role="button" aria-label="Saved Loop (modo)" data-mode="saved" data-deck="2"><rect class="hit" x="949" y="421" width="60" height="24" rx="4"/><rect class="btn" x="952" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="979.0" y="437.0">SAVED LOOP</text></g>
-<g class="ctl" data-id="mode-auto2" data-info="m-auto" tabindex="0" role="button" aria-label="Auto Loop (modo)" data-mode="auto" data-deck="2"><rect class="hit" x="1009" y="421" width="60" height="24" rx="4"/><rect class="btn" x="1012" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="1039.0" y="437.0">AUTO LOOP</text></g>
-<g class="ctl" data-id="mode-roll2" data-info="m-roll" tabindex="0" role="button" aria-label="Roll (modo)" data-mode="roll" data-deck="2"><rect class="hit" x="1069" y="421" width="60" height="24" rx="4"/><rect class="btn" x="1072" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="1099.0" y="437.0">ROLL</text></g>
+<g class="ctl" data-id="mode-cue2" data-info="m-cue" tabindex="0" role="button" aria-label="Cue (mode)" data-mode="cue" data-deck="2"><rect class="hit" x="889" y="421" width="60" height="24" rx="4"/><rect class="btn" x="892" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="919.0" y="437.0">CUE</text></g>
+<g class="ctl" data-id="mode-saved2" data-info="m-saved" tabindex="0" role="button" aria-label="Saved Loop (mode)" data-mode="saved" data-deck="2"><rect class="hit" x="949" y="421" width="60" height="24" rx="4"/><rect class="btn" x="952" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="979.0" y="437.0">SAVED LOOP</text></g>
+<g class="ctl" data-id="mode-auto2" data-info="m-auto" tabindex="0" role="button" aria-label="Auto Loop (mode)" data-mode="auto" data-deck="2"><rect class="hit" x="1009" y="421" width="60" height="24" rx="4"/><rect class="btn" x="1012" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="1039.0" y="437.0">AUTO LOOP</text></g>
+<g class="ctl" data-id="mode-roll2" data-info="m-roll" tabindex="0" role="button" aria-label="Roll (mode)" data-mode="roll" data-deck="2"><rect class="hit" x="1069" y="421" width="60" height="24" rx="4"/><rect class="btn" x="1072" y="424" width="54" height="18" rx="3"/><text class="cap sm" x="1099.0" y="437.0">ROLL</text></g>
 <g class="ctl" data-id="pad2-0" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="0" data-deck="2"><rect class="hit" x="889" y="447" width="60" height="52" rx="4"/><rect class="pad" x="892" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="919.0" y="477.0"></text></g>
 <g class="ctl" data-id="pad2-1" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="1" data-deck="2"><rect class="hit" x="949" y="447" width="60" height="52" rx="4"/><rect class="pad" x="952" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="979.0" y="477.0"></text></g>
 <g class="ctl" data-id="pad2-2" data-info="pads" tabindex="0" role="button" aria-label="Performance Pads" data-pad="2" data-deck="2"><rect class="hit" x="1009" y="447" width="60" height="52" rx="4"/><rect class="pad" x="1012" y="450" width="54" height="46" rx="5"/><text class="cap padtxt" x="1039.0" y="477.0"></text></g>
@@ -191,7 +198,7 @@ footer a{color:var(--accent)}
 <g class="ctl" data-id="eq2-2" data-info="eq" tabindex="0" role="button" aria-label="Channel EQ"><circle class="hit" cx="760" cy="424" r="19"/><circle class="knob" cx="760" cy="424" r="14"/><line class="tick" x1="760" y1="413" x2="760" y2="419.1"/><text class="lbl" x="760" y="449">BASS</text></g>
 <g class="ctl" data-id="lighting" data-info="lighting" tabindex="0" role="button" aria-label="Lighting"><circle class="hit" cx="440" cy="124" r="14"/><circle class="btn" cx="440" cy="124" r="9"/><text class="lbl" x="440" y="144">LIGHTING</text></g>
 <g class="ctl" data-id="control" data-info="control" tabindex="0" role="button" aria-label="Control Center"><circle class="hit" cx="760" cy="124" r="14"/><circle class="btn" cx="760" cy="124" r="9"/><text class="lbl" x="760" y="144">CONTROL</text><text class="lbl" x="760" y="154">CENTER</text></g>
-<g class="ctl" data-id="screen" data-info="screen" tabindex="0" role="button" aria-label="Touchscreen"><rect class="screen" x="482" y="22" width="236" height="196" rx="6"/><text class="scrtxt" x="600.0" y="116.0">TOUCHSCREEN</text><text class="scrsub" x="600.0" y="134.0">no se usa en Traktor</text></g>
+<g class="ctl" data-id="screen" data-info="screen" tabindex="0" role="button" aria-label="Touchscreen"><rect class="screen" x="482" y="22" width="236" height="196" rx="6"/><text class="scrtxt" x="600.0" y="116.0">TOUCHSCREEN</text><text class="scrsub" x="600.0" y="134.0">not used in Traktor</text></g>
 <g class="ctl" data-id="back" data-info="back" tabindex="0" role="button" aria-label="Back"><rect class="hit" x="479" y="243" width="46" height="24" rx="4"/><rect class="btn" x="482" y="246" width="40" height="18" rx="3"/><text class="cap sm" x="502.0" y="259.0">BACK</text></g>
 <g class="ctl" data-id="load1" data-info="load" tabindex="0" role="button" aria-label="Load 1 / Load 2"><circle class="hit" cx="550" cy="255" r="14"/><circle class="btn" cx="550" cy="255" r="9"/><text class="lbl" x="550" y="275">LOAD 1</text></g>
 <g class="ctl" data-id="browse" data-info="browse" tabindex="0" role="button" aria-label="Browse Knob"><circle class="hit" cx="600" cy="255" r="20"/><circle class="knob" cx="600" cy="255" r="15"/><line class="tick" x1="600" y1="243" x2="600" y2="249.75"/><text class="lbl" x="600" y="281">BROWSE</text></g>
@@ -210,54 +217,63 @@ footer a{color:var(--accent)}
 <g class="ctl" data-id="meters" data-info="meters" tabindex="0" role="button" aria-label="Main Level Meters"><rect class="seg segr" x="588" y="404.0" width="6" height="6" rx="1"/><rect class="seg segr" x="588" y="412.6" width="6" height="6" rx="1"/><rect class="seg" x="588" y="421.2" width="6" height="6" rx="1"/><rect class="seg" x="588" y="429.8" width="6" height="6" rx="1"/><rect class="seg" x="588" y="438.4" width="6" height="6" rx="1"/><rect class="seg" x="588" y="447.0" width="6" height="6" rx="1"/><rect class="seg" x="588" y="455.6" width="6" height="6" rx="1"/><rect class="seg" x="588" y="464.2" width="6" height="6" rx="1"/><rect class="seg" x="588" y="472.8" width="6" height="6" rx="1"/><rect class="seg" x="588" y="481.4" width="6" height="6" rx="1"/><rect class="seg" x="588" y="490.0" width="6" height="6" rx="1"/><rect class="seg" x="588" y="498.6" width="6" height="6" rx="1"/><rect class="seg segr" x="606" y="404.0" width="6" height="6" rx="1"/><rect class="seg segr" x="606" y="412.6" width="6" height="6" rx="1"/><rect class="seg" x="606" y="421.2" width="6" height="6" rx="1"/><rect class="seg" x="606" y="429.8" width="6" height="6" rx="1"/><rect class="seg" x="606" y="438.4" width="6" height="6" rx="1"/><rect class="seg" x="606" y="447.0" width="6" height="6" rx="1"/><rect class="seg" x="606" y="455.6" width="6" height="6" rx="1"/><rect class="seg" x="606" y="464.2" width="6" height="6" rx="1"/><rect class="seg" x="606" y="472.8" width="6" height="6" rx="1"/><rect class="seg" x="606" y="481.4" width="6" height="6" rx="1"/><rect class="seg" x="606" y="490.0" width="6" height="6" rx="1"/><rect class="seg" x="606" y="498.6" width="6" height="6" rx="1"/><rect class="hit" x="584" y="400" width="32" height="112"/></g>
 <g class="ctl" data-id="xfader" data-info="xfader" tabindex="0" role="button" aria-label="Crossfader"><rect class="hit" x="532" y="557" width="136" height="34" rx="4"/><rect class="slot" x="538" y="572" width="124" height="4" rx="2"/><rect class="fcap" x="593" y="560" width="14" height="28" rx="2"/><line class="fline" x1="600" y1="562" x2="600" y2="586"/><text class="lbl" x="600.0" y="602">CROSSFADER</text></g>
 </svg></div>
-      <p class="hint">Azul = función normal · Ámbar = con Shift. En el dibujo también puedes presionar SHIFT y los botones de modo de pads.</p>
+      <p class="hint" data-t="hint"></p>
     </div>
     <aside class="side">
       <div class="bar">
         <button class="shiftbtn" id="shiftbtn" aria-pressed="false">Shift</button>
-        <div class="seg-group" role="group" aria-label="Banco de pads">
-          <button id="bank1" aria-pressed="true">Banco 1</button><button id="bank2" aria-pressed="false">Banco 2</button>
+        <div class="seg-group" role="group" id="bankgroup">
+          <button id="bank1" aria-pressed="true" data-t="bank1"></button><button id="bank2" aria-pressed="false" data-t="bank2"></button>
         </div>
       </div>
-      <div class="seg-group" role="group" aria-label="Modo de pads" id="modes"><button data-mode="cue" aria-pressed="true">Cue</button><button data-mode="saved" aria-pressed="false">Saved Loop</button><button data-mode="auto" aria-pressed="false">Auto Loop</button><button data-mode="roll" aria-pressed="false">Roll</button></div>
+      <div class="seg-group" role="group" id="modes"><button data-mode="cue" aria-pressed="true">Cue</button><button data-mode="saved" aria-pressed="false">Saved Loop</button><button data-mode="auto" aria-pressed="false">Auto Loop</button><button data-mode="roll" aria-pressed="false">Roll</button></div>
       <div class="panel" id="panel" aria-live="polite"></div>
     </aside>
   </section>
 
   <section class="ref">
-    <h2>Todos los controles</h2>
+    <h2 data-t="all"></h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>#</th><th>Control</th><th>Qué hace en Traktor</th><th>Con Shift</th></tr></thead>
+      <thead><tr><th>#</th><th data-t="th_ctl"></th><th data-t="th_fn"></th><th data-t="th_sh"></th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
   </section>
 
-  <footer>Diagrama propio y simplificado, no es arte oficial de Numark. Numark, Mixstream y Engine DJ son marcas de inMusic; Traktor es marca de Native Instruments. Este proyecto no está afiliado con ninguna de las dos. Necesita el traductor MIDI del repositorio corriendo para que funcionen el plato, los pads y el browser.</footer>
+  <footer><span data-t="footer"></span> <a href="https://github.com/Arcanm/mixstream-pro-go-traktor-4" data-t="repo"></a></footer>
 </div>
 
 <script>
-const INFO = {"screen": {"num": 1, "name": "Touchscreen", "group": "Centro", "func": "No funciona con Traktor. La pantalla solo trabaja con Engine DJ.", "shift": null, "midi": "—"}, "browse": {"num": 2, "name": "Browse Knob", "group": "Browser", "func": "Girar: sube y baja en la lista de canciones. Si presionaste Back (LED de Back prendido) se mueve por las carpetas. Presionar estando en carpetas: abre la carpeta y te quedas en carpetas. Presionar otra vez sin girar: regresas a la lista de canciones.", "shift": "Shift + girar: se mueve por las carpetas sin pasar por Back.", "midi": "Giro CC 0x05 · presionar nota 0x06 (canal 16, 9F/BF)"}, "load": {"num": "3 · 4", "name": "Load 1 / Load 2", "group": "Browser", "func": "Carga la canción seleccionada en el Deck 1 (Load 1) o en el Deck 2 (Load 2). Doble toque rápido (menos de 0.4 s): instant double, copia la canción que suena en el otro deck, en la misma posición.", "shift": null, "midi": "Notas 0x01 / 0x02 (9F)"}, "back": {"num": 5, "name": "Back", "group": "Browser", "func": "Pasa la navegación a las carpetas (se prende el LED de Back). Si ya estás en carpetas, cierra la carpeta abierta.", "shift": null, "midi": "Nota 0x03 (9F)"}, "view": {"num": 6, "name": "View", "group": "Browser", "func": "Cambia el layout de Traktor entre Mixer y Parallel.", "shift": "Shift + View: abre el layout Browser (lista grande). Al presionar View otra vez regresas al layout que tenías.", "midi": "Nota 0x10 (9F)"}, "lighting": {"num": 7, "name": "Lighting", "group": "Browser", "func": "Agrega o quita la canción seleccionada de la lista de Preparación (Preparation) de Traktor.", "shift": null, "midi": "Nota 0x22 (9F)"}, "control": {"num": 8, "name": "Control Center", "group": "Browser", "func": "Empieza o detiene la grabación del set con el Audio Recorder de Traktor. El LED se queda prendido mientras graba.", "shift": null, "midi": "Nota 0x07 (9F)"}, "shift": {"num": 9, "name": "Shift", "group": "Deck", "func": "Mantenlo presionado para usar las funciones secundarias. Usa el Shift del mismo deck que el control.", "shift": null, "midi": "Nota 0x1C (92 / 93)"}, "level": {"num": 10, "name": "Channel Level", "group": "Mixer", "func": "Gain del canal en Traktor.", "shift": null, "midi": "CC 0x03 (B0 / B1)"}, "eq": {"num": 11, "name": "Channel EQ", "group": "Mixer", "func": "EQ del canal en Traktor: agudos (High), medios (Mid) y graves (Low).", "shift": null, "midi": "CC 0x04 / 0x06 / 0x08 (B0 / B1)"}, "filter": {"num": 12, "name": "Filter", "group": "Mixer", "func": "Filtro del canal (Mixer FX Filter de Traktor). Se prende solo al moverlo. Al centro no filtra; a la izquierda quita agudos, a la derecha quita graves.", "shift": null, "midi": "CC 0x0B (B0 / B1), centro = 64"}, "fxsel": {"num": 13, "name": "FX Select", "group": "Efectos", "func": "Echo, Flanger, Delay y Phaser: pone ese efecto en las FX Unit 1 y 2 de Traktor (Echo usa el Delay T3). El último que presionaste se queda con luz fuerte y los demás tenues.", "shift": null, "midi": "Notas 0x00–0x03 (94)"}, "fxtog": {"num": 14, "name": "Effects Toggle", "group": "Efectos", "func": "Hacia adelante (se queda): prende la FX Unit del deck con el efecto elegido y Dry/Wet al 60 %. Hacia ti (momentáneo): lo mismo, solo mientras lo sostienes. Al centro: apagado. Deck 1 usa la FX Unit 1 y Deck 2 la FX Unit 2.", "shift": null, "midi": "Nota 0x04 (94 / 95): 1 adelante, 2 hacia ti, 0 centro"}, "chfader": {"num": 15, "name": "Channel Fader", "group": "Mixer", "func": "Volumen del canal en Traktor.", "shift": null, "midi": "CC 0x0E (B0 / B1)"}, "xfader": {"num": 16, "name": "Crossfader", "group": "Mixer", "func": "Crossfader de Traktor entre el Deck 1 y el Deck 2.", "shift": null, "midi": "CC 0x0E (BF)"}, "meters": {"num": 17, "name": "Main Level Meters", "group": "Mixer", "func": "No están mapeados en Traktor.", "shift": null, "midi": "—"}, "pfl": {"num": 18, "name": "Headphone Preview", "group": "Mixer", "func": "Manda el canal a los audífonos (Cue de Traktor). El LED muestra si está activo.", "shift": null, "midi": "Nota 0x0D (90 / 91)"}, "hpmix": {"num": 19, "name": "Headphone Mix", "group": "Audífonos", "func": "Mezcla entre el Cue y el Master en los audífonos (Traktor).", "shift": null, "midi": "CC 0x09 (BF)"}, "hpvol": {"num": 20, "name": "Headphone Volume", "group": "Audífonos", "func": "Volumen de los audífonos (Traktor).", "shift": null, "midi": "CC 0x0A (BF)"}, "platter": {"num": 21, "name": "Platter", "group": "Deck", "func": "Tocando la parte de arriba: scratch, según el modo del botón Scratch Mode. Girando la orilla: pitch bend (acelera o frena un poco). Con Scratch Mode apagado, todo el plato hace pitch bend.", "shift": null, "midi": "Posición absoluta 14 bits CC 0x37 + 0x4D, touch nota 0x21. El traductor la convierte a relativo."}, "scratch": {"num": 22, "name": "Scratch Mode", "group": "Deck", "func": "Tres estados, como en Engine. Luz fuerte: smart scratch (Flux de Traktor, al soltar el plato la canción sigue donde iba). Luz tenue: scratch normal, como vinilo. Presionar alterna entre los dos.", "shift": "Shift + Scratch Mode: apaga el scratch (luz apagada) y el plato solo hace pitch bend. Presionar otra vez regresa a smart.", "midi": "Nota 0x23 (92 / 93)"}, "sync": {"num": 23, "name": "Sync / Sync Off", "group": "Deck", "func": "Prende o apaga Sync. Luz fuerte = prendido, tenue = apagado.", "shift": "Shift + Sync: prende o apaga Keylock.", "midi": "Nota 0x08 (92 / 93)"}, "cue": {"num": 24, "name": "Cue / Previous", "group": "Deck", "func": "Cue de Traktor. La luz está fuerte en pausa y tenue mientras suena.", "shift": "Shift + Cue: regresa al inicio del track.", "midi": "Nota 0x09 (92 / 93)"}, "play": {"num": 25, "name": "Play/Pause", "group": "Deck", "func": "Play y pausa. La luz se queda fija mientras suena y parpadea en pausa.", "shift": "Shift + Play: stutter, regresa al cue y sigue tocando.", "midi": "Nota 0x0A (92 / 93)"}, "pitch": {"num": 26, "name": "Pitch Fader", "group": "Deck", "func": "Tempo del deck, con 14 bits de resolución. Arriba es menos, abajo es más. El tempo sigue al fader de inmediato (sin soft takeover).", "shift": null, "midi": "CC 0x1F + 0x4B (B2 / B3)"}, "bend": {"num": 27, "name": "Pitch Bend – / +", "group": "Deck", "func": "Mientras lo sostienes baja (–) o sube (+) la velocidad un momento.", "shift": "Shift + Pitch Bend: cambia el rango del Pitch Fader entre 4, 8, 10, 20, 50 y 100 %. – baja el rango, + lo sube.", "midi": "Notas 0x1D / 0x1E (92 / 93)"}, "pads": {"num": 28, "name": "Performance Pads", "group": "Pads", "func": "Hacen algo distinto según el modo de pads (Cue, Saved Loop, Auto Loop o Roll). Presiona el botón del modo otra vez para el banco 2 (la luz del modo parpadea).", "shift": "En modo Cue, Shift + pad borra ese hot cue.", "midi": "Notas 0x0F–0x12 (92 / 93)"}, "m-cue": {"num": 29, "name": "Cue (modo)", "group": "Pads", "func": "Modo Cue. Banco 1 = hot cues 1–4, banco 2 = hot cues 5–8. El pad pone el hot cue si está vacío o salta a él; la luz fuerte indica que hay cue.", "shift": "Shift + pad: borra ese hot cue.", "midi": "Nota 0x0B (92 / 93)"}, "m-saved": {"num": 30, "name": "Saved Loop (modo)", "group": "Pads", "func": "Loop manual. Banco 1: pad 1 marca el inicio y luego el final del loop (se queda prendido mientras el loop está activo), pad 2 reloop (prende o apaga el último loop), pad 3 loop a la mitad, pad 4 loop al doble. Banco 2: beatjump –4, +4, –8 y +8 beats (si hay loop activo, lo mueve).", "shift": null, "midi": "Nota 0x0C (92 / 93)"}, "m-auto": {"num": 31, "name": "Auto Loop (modo)", "group": "Pads", "func": "Banco 1: loops de 4, 8, 16 y 32 beats. Banco 2: 1/8, 1/4, 1/2 y 1 beat. El mismo pad otra vez apaga el loop.", "shift": null, "midi": "Nota 0x0E (92 / 93)"}, "m-roll": {"num": 32, "name": "Roll (modo)", "group": "Pads", "func": "Loop roll mientras sostienes el pad. Banco 1: 1/16, 1/8, 1/4 y 1/2 beat. Banco 2: 1, 2, 4 y 8 beats. Shift + Roll (Sampler en Engine) no está mapeado.", "shift": null, "midi": "Nota 0x0D (92 / 93)"}, "speakers": {"num": 33, "name": "Speakers", "group": "Consola", "func": "Bocinas de la consola. Suenan igual que la salida Main.", "shift": null, "midi": "—"}, "main": {"num": 34, "name": "Main Level", "group": "Consola", "func": "Volumen de la salida Main. Es control de la consola, no está mapeado en Traktor.", "shift": null, "midi": "CC 0x0F (BF)"}, "spk": {"num": 35, "name": "Speaker Level", "group": "Consola", "func": "Volumen de las bocinas. Es control de la consola, no está mapeado en Traktor.", "shift": null, "midi": "CC 0x11 (BF)"}};
+const INFO = {"screen": {"num": 1, "name": ["Touchscreen", "Touchscreen"], "group": "center", "func": ["Does not work with Traktor. The screen only works with Engine DJ.", "No funciona con Traktor. La pantalla solo trabaja con Engine DJ."], "shift": null, "midi": ["—", "—"]}, "browse": {"num": 2, "name": ["Browse Knob", "Browse Knob"], "group": "browser", "func": ["Turn: move up and down the track list. After pressing Back (Back LED on) it moves through the folders. Push while in folders: opens the folder and you stay in folders. Push again without turning: back to the track list.", "Girar: sube y baja en la lista de canciones. Si presionaste Back (LED de Back prendido) se mueve por las carpetas. Presionar estando en carpetas: abre la carpeta y te quedas en carpetas. Presionar otra vez sin girar: regresas a la lista de canciones."], "shift": ["Shift + turn: moves through the folders without going through Back.", "Shift + girar: se mueve por las carpetas sin pasar por Back."], "midi": ["Turn CC 0x05 · push note 0x06 (channel 16, 9F/BF)", "Giro CC 0x05 · presionar nota 0x06 (canal 16, 9F/BF)"]}, "load": {"num": "3 · 4", "name": ["Load 1 / Load 2", "Load 1 / Load 2"], "group": "browser", "func": ["Loads the selected track to Deck 1 (Load 1) or Deck 2 (Load 2). Quick double tap (under 0.4 s): instant double, copies the track playing on the other deck at the same position.", "Carga la canción seleccionada en el Deck 1 (Load 1) o en el Deck 2 (Load 2). Doble toque rápido (menos de 0.4 s): instant double, copia la canción que suena en el otro deck, en la misma posición."], "shift": null, "midi": ["Notes 0x01 / 0x02 (9F)", "Notas 0x01 / 0x02 (9F)"]}, "back": {"num": 5, "name": ["Back", "Back"], "group": "browser", "func": ["Switches browsing to the folders (the Back LED lights up). If you are already in folders, it closes the open folder.", "Pasa la navegación a las carpetas (se prende el LED de Back). Si ya estás en carpetas, cierra la carpeta abierta."], "shift": null, "midi": ["Note 0x03 (9F)", "Nota 0x03 (9F)"]}, "view": {"num": 6, "name": ["View", "View"], "group": "browser", "func": ["Switches the Traktor layout between Mixer and Parallel.", "Cambia el layout de Traktor entre Mixer y Parallel."], "shift": ["Shift + View: opens the Browser layout (big track list). Press View again to go back to the layout you had.", "Shift + View: abre el layout Browser (lista grande). Al presionar View otra vez regresas al layout que tenías."], "midi": ["Note 0x10 (9F)", "Nota 0x10 (9F)"]}, "lighting": {"num": 7, "name": ["Lighting", "Lighting"], "group": "browser", "func": ["Adds or removes the selected track from Traktor's Preparation list.", "Agrega o quita la canción seleccionada de la lista de Preparación (Preparation) de Traktor."], "shift": null, "midi": ["Note 0x22 (9F)", "Nota 0x22 (9F)"]}, "control": {"num": 8, "name": ["Control Center", "Control Center"], "group": "browser", "func": ["Starts or stops recording your set with Traktor's Audio Recorder. The LED stays on while recording.", "Empieza o detiene la grabación del set con el Audio Recorder de Traktor. El LED se queda prendido mientras graba."], "shift": null, "midi": ["Note 0x07 (9F)", "Nota 0x07 (9F)"]}, "shift": {"num": 9, "name": ["Shift", "Shift"], "group": "deck", "func": ["Hold it to use the secondary functions. Use the Shift on the same deck as the control.", "Mantenlo presionado para usar las funciones secundarias. Usa el Shift del mismo deck que el control."], "shift": null, "midi": ["Note 0x1C (92 / 93)", "Nota 0x1C (92 / 93)"]}, "level": {"num": 10, "name": ["Channel Level", "Channel Level"], "group": "mixer", "func": ["Channel gain in Traktor.", "Gain del canal en Traktor."], "shift": null, "midi": ["CC 0x03 (B0 / B1)", "CC 0x03 (B0 / B1)"]}, "eq": {"num": 11, "name": ["Channel EQ", "Channel EQ"], "group": "mixer", "func": ["Channel EQ in Traktor: highs (High), mids (Mid) and lows (Low).", "EQ del canal en Traktor: agudos (High), medios (Mid) y graves (Low)."], "shift": null, "midi": ["CC 0x04 / 0x06 / 0x08 (B0 / B1)", "CC 0x04 / 0x06 / 0x08 (B0 / B1)"]}, "filter": {"num": 12, "name": ["Filter", "Filter"], "group": "mixer", "func": ["Channel filter (Traktor's Mixer FX Filter). It turns on by itself when you move it. Centered it does nothing; left cuts the highs, right cuts the lows.", "Filtro del canal (Mixer FX Filter de Traktor). Se prende solo al moverlo. Al centro no filtra; a la izquierda quita agudos, a la derecha quita graves."], "shift": null, "midi": ["CC 0x0B (B0 / B1), center = 64", "CC 0x0B (B0 / B1), centro = 64"]}, "fxsel": {"num": 13, "name": ["FX Select", "FX Select"], "group": "fx", "func": ["Echo, Flanger, Delay and Phaser: loads that effect in Traktor's FX Units 1 and 2 (Echo uses Delay T3). The last one pressed stays bright and the others dim.", "Echo, Flanger, Delay y Phaser: pone ese efecto en las FX Unit 1 y 2 de Traktor (Echo usa el Delay T3). El último que presionaste se queda con luz fuerte y los demás tenues."], "shift": null, "midi": ["Notes 0x00–0x03 (94)", "Notas 0x00–0x03 (94)"]}, "fxtog": {"num": 14, "name": ["Effects Toggle", "Effects Toggle"], "group": "fx", "func": ["Away from you (latched): turns on the deck's FX Unit with the selected effect and Dry/Wet at 60 %. Toward you (momentary): the same, only while you hold it. Center: off. Deck 1 uses FX Unit 1 and Deck 2 uses FX Unit 2.", "Hacia adelante (se queda): prende la FX Unit del deck con el efecto elegido y Dry/Wet al 60 %. Hacia ti (momentáneo): lo mismo, solo mientras lo sostienes. Al centro: apagado. Deck 1 usa la FX Unit 1 y Deck 2 la FX Unit 2."], "shift": null, "midi": ["Note 0x04 (94 / 95): 1 away, 2 toward you, 0 center", "Nota 0x04 (94 / 95): 1 adelante, 2 hacia ti, 0 centro"]}, "chfader": {"num": 15, "name": ["Channel Fader", "Channel Fader"], "group": "mixer", "func": ["Channel volume in Traktor.", "Volumen del canal en Traktor."], "shift": null, "midi": ["CC 0x0E (B0 / B1)", "CC 0x0E (B0 / B1)"]}, "xfader": {"num": 16, "name": ["Crossfader", "Crossfader"], "group": "mixer", "func": ["Traktor's crossfader between Deck 1 and Deck 2.", "Crossfader de Traktor entre el Deck 1 y el Deck 2."], "shift": null, "midi": ["CC 0x0E (BF)", "CC 0x0E (BF)"]}, "meters": {"num": 17, "name": ["Main Level Meters", "Main Level Meters"], "group": "mixer", "func": ["They work. The console drives them itself, so they are not part of the Traktor mapping.", "Sí funcionan. Los maneja la consola sola, por eso no van en el mapeo de Traktor."], "shift": null, "midi": ["—", "—"]}, "pfl": {"num": 18, "name": ["Headphone Preview", "Headphone Preview"], "group": "mixer", "func": ["Sends the channel to the headphones (Traktor Cue). The LED shows when it is on.", "Manda el canal a los audífonos (Cue de Traktor). El LED muestra si está activo."], "shift": null, "midi": ["Note 0x0D (90 / 91)", "Nota 0x0D (90 / 91)"]}, "hpmix": {"num": 19, "name": ["Headphone Mix", "Headphone Mix"], "group": "phones", "func": ["Blend between Cue and Master in the headphones (Traktor).", "Mezcla entre el Cue y el Master en los audífonos (Traktor)."], "shift": null, "midi": ["CC 0x09 (BF)", "CC 0x09 (BF)"]}, "hpvol": {"num": 20, "name": ["Headphone Volume", "Headphone Volume"], "group": "phones", "func": ["Headphone volume (Traktor).", "Volumen de los audífonos (Traktor)."], "shift": null, "midi": ["CC 0x0A (BF)", "CC 0x0A (BF)"]}, "platter": {"num": 21, "name": ["Platter", "Platter"], "group": "deck", "func": ["Touching the top: scratch, depending on the Scratch Mode button. Turning the outer edge: pitch bend (speeds up or slows down a little). With Scratch Mode off, the whole platter bends.", "Tocando la parte de arriba: scratch, según el modo del botón Scratch Mode. Girando la orilla: pitch bend (acelera o frena un poco). Con Scratch Mode apagado, todo el plato hace pitch bend."], "shift": null, "midi": ["Absolute 14-bit position CC 0x37 + 0x4D, touch note 0x21. The translator turns it into relative steps.", "Posición absoluta de 14 bits CC 0x37 + 0x4D, touch nota 0x21. El traductor la convierte a relativo."]}, "scratch": {"num": 22, "name": ["Scratch Mode", "Scratch Mode"], "group": "deck", "func": ["Three states, like Engine. Bright: smart scratch (Traktor Flux: when you let go, the track carries on where it would have been). Dim: normal scratch, like vinyl. Pressing switches between the two.", "Tres estados, como en Engine. Luz fuerte: smart scratch (Flux de Traktor, al soltar el plato la canción sigue donde iba). Luz tenue: scratch normal, como vinilo. Presionar alterna entre los dos."], "shift": ["Shift + Scratch Mode: turns scratch off (LED off) and the platter only bends. Press again to go back to smart.", "Shift + Scratch Mode: apaga el scratch (luz apagada) y el plato solo hace pitch bend. Presionar otra vez regresa a smart."], "midi": ["Note 0x23 (92 / 93)", "Nota 0x23 (92 / 93)"]}, "sync": {"num": 23, "name": ["Sync / Sync Off", "Sync / Sync Off"], "group": "deck", "func": ["Turns Sync on or off. Bright = on, dim = off.", "Prende o apaga Sync. Luz fuerte = prendido, tenue = apagado."], "shift": ["Shift + Sync: turns Keylock on or off.", "Shift + Sync: prende o apaga Keylock."], "midi": ["Note 0x08 (92 / 93)", "Nota 0x08 (92 / 93)"]}, "cue": {"num": 24, "name": ["Cue / Previous", "Cue / Previous"], "group": "deck", "func": ["Traktor Cue. The LED is bright when paused and dim while playing.", "Cue de Traktor. La luz está fuerte en pausa y tenue mientras suena."], "shift": ["Shift + Cue: back to the start of the track.", "Shift + Cue: regresa al inicio del track."], "midi": ["Note 0x09 (92 / 93)", "Nota 0x09 (92 / 93)"]}, "play": {"num": 25, "name": ["Play/Pause", "Play/Pause"], "group": "deck", "func": ["Play and pause. The LED is solid while playing and blinks when paused.", "Play y pausa. La luz se queda fija mientras suena y parpadea en pausa."], "shift": ["Shift + Play: stutter, jumps back to the cue and keeps playing.", "Shift + Play: stutter, regresa al cue y sigue tocando."], "midi": ["Note 0x0A (92 / 93)", "Nota 0x0A (92 / 93)"]}, "pitch": {"num": 26, "name": ["Pitch Fader", "Pitch Fader"], "group": "deck", "func": ["Deck tempo with 14-bit resolution. Up is minus, down is plus. The tempo follows the fader right away (no soft takeover).", "Tempo del deck, con 14 bits de resolución. Arriba es menos, abajo es más. El tempo sigue al fader de inmediato (sin soft takeover)."], "shift": null, "midi": ["CC 0x1F + 0x4B (B2 / B3)", "CC 0x1F + 0x4B (B2 / B3)"]}, "bend": {"num": 27, "name": ["Pitch Bend – / +", "Pitch Bend – / +"], "group": "deck", "func": ["Slows down (–) or speeds up (+) for a moment while you hold it.", "Mientras lo sostienes baja (–) o sube (+) la velocidad un momento."], "shift": ["Shift + Pitch Bend: changes the Pitch Fader range between 4, 8, 10, 20, 50 and 100 %. – lowers the range, + raises it.", "Shift + Pitch Bend: cambia el rango del Pitch Fader entre 4, 8, 10, 20, 50 y 100 %. – baja el rango, + lo sube."], "midi": ["Notes 0x1D / 0x1E (92 / 93)", "Notas 0x1D / 0x1E (92 / 93)"]}, "pads": {"num": 28, "name": ["Performance Pads", "Performance Pads"], "group": "pads", "func": ["They do something different in each pad mode (Cue, Saved Loop, Auto Loop or Roll). Press the mode button again for bank 2 (the mode LED blinks).", "Hacen algo distinto según el modo de pads (Cue, Saved Loop, Auto Loop o Roll). Presiona el botón del modo otra vez para el banco 2 (la luz del modo parpadea)."], "shift": ["In Cue mode, Shift + pad deletes that hot cue.", "En modo Cue, Shift + pad borra ese hot cue."], "midi": ["Notes 0x0F–0x12 (92 / 93)", "Notas 0x0F–0x12 (92 / 93)"]}, "m-cue": {"num": 29, "name": ["Cue (mode)", "Cue (modo)"], "group": "pads", "func": ["Cue mode. Bank 1 = hot cues 1–4, bank 2 = hot cues 5–8. A pad sets the hot cue if it is empty or jumps to it; a bright pad means there is a cue.", "Modo Cue. Banco 1 = hot cues 1–4, banco 2 = hot cues 5–8. El pad pone el hot cue si está vacío o salta a él; la luz fuerte indica que hay cue."], "shift": ["Shift + pad: deletes that hot cue.", "Shift + pad: borra ese hot cue."], "midi": ["Note 0x0B (92 / 93)", "Nota 0x0B (92 / 93)"]}, "m-saved": {"num": 30, "name": ["Saved Loop (mode)", "Saved Loop (modo)"], "group": "pads", "func": ["Manual loop. Bank 1: pad 1 sets the loop start and then the end (it stays lit while the loop is active), pad 2 reloop (turns the last loop on or off), pad 3 halves the loop, pad 4 doubles it. Bank 2: beatjump –4, +4, –8 and +8 beats (moves the loop if one is active).", "Loop manual. Banco 1: pad 1 marca el inicio y luego el final del loop (se queda prendido mientras el loop está activo), pad 2 reloop (prende o apaga el último loop), pad 3 loop a la mitad, pad 4 loop al doble. Banco 2: beatjump –4, +4, –8 y +8 beats (si hay loop activo, lo mueve)."], "shift": null, "midi": ["Note 0x0C (92 / 93)", "Nota 0x0C (92 / 93)"]}, "m-auto": {"num": 31, "name": ["Auto Loop (mode)", "Auto Loop (modo)"], "group": "pads", "func": ["Bank 1: 4, 8, 16 and 32 beat loops. Bank 2: 1/8, 1/4, 1/2 and 1 beat. The same pad again turns the loop off.", "Banco 1: loops de 4, 8, 16 y 32 beats. Banco 2: 1/8, 1/4, 1/2 y 1 beat. El mismo pad otra vez apaga el loop."], "shift": null, "midi": ["Note 0x0E (92 / 93)", "Nota 0x0E (92 / 93)"]}, "m-roll": {"num": 32, "name": ["Roll (mode)", "Roll (modo)"], "group": "pads", "func": ["Loop roll while you hold the pad. Bank 1: 1/16, 1/8, 1/4 and 1/2 beat. Bank 2: 1, 2, 4 and 8 beats. Shift + Roll (Sampler in Engine) is not mapped.", "Loop roll mientras sostienes el pad. Banco 1: 1/16, 1/8, 1/4 y 1/2 beat. Banco 2: 1, 2, 4 y 8 beats. Shift + Roll (Sampler en Engine) no está mapeado."], "shift": null, "midi": ["Note 0x0D (92 / 93)", "Nota 0x0D (92 / 93)"]}, "speakers": {"num": 33, "name": ["Speakers", "Speakers"], "group": "console", "func": ["The console's built-in speakers. They play the same audio as the Main output.", "Bocinas de la consola. Suenan igual que la salida Main."], "shift": null, "midi": ["—", "—"]}, "main": {"num": 34, "name": ["Main Level", "Main Level"], "group": "console", "func": ["Volume of the Main output. It works: it is a console control, so it is not part of the Traktor mapping.", "Volumen de la salida Main. Sí funciona: es control de la consola, por eso no va en el mapeo de Traktor."], "shift": null, "midi": ["CC 0x0F (BF)", "CC 0x0F (BF)"]}, "spk": {"num": 35, "name": ["Speaker Level", "Speaker Level"], "group": "console", "func": ["Volume of the built-in speakers. It works: it is a console control, so it is not part of the Traktor mapping.", "Volumen de las bocinas. Sí funciona: es control de la consola, por eso no va en el mapeo de Traktor."], "shift": null, "midi": ["CC 0x11 (BF)", "CC 0x11 (BF)"]}};
+const GROUPS = {"browser": ["Browser", "Browser"], "mixer": ["Mixer", "Mixer"], "phones": ["Headphones", "Audífonos"], "fx": ["Effects", "Efectos"], "deck": ["Deck", "Deck"], "pads": ["Pads", "Pads"], "center": ["Center", "Centro"], "console": ["Console", "Consola"]};
+const UI = {"title": ["Numark Mixstream Pro Go in Traktor", "Numark Mixstream Pro Go en Traktor"], "eyebrow": ["Mapping v20 · Traktor Pro 4", "Mapeo v20 · Traktor Pro 4"], "lede": ["Tap any control on the console to see what it does in Traktor. Turn on <b>Shift</b> to see the secondary functions, and switch the pad mode to see what each pad does. Control names and numbers come from the official Mixstream manual.", "Toca cualquier control de la consola para ver qué hace en Traktor. Prende <b>Shift</b> para ver las funciones secundarias y cambia el modo de pads para ver qué hace cada pad. Los nombres y números son los del manual oficial de la Mixstream."], "hint": ["Blue = normal function · Amber = with Shift. You can also press SHIFT and the pad mode buttons on the drawing.", "Azul = función normal · Ámbar = con Shift. En el dibujo también puedes presionar SHIFT y los botones de modo de pads."], "bank1": ["Bank 1", "Banco 1"], "bank2": ["Bank 2", "Banco 2"], "banklabel": ["Pad bank", "Banco de pads"], "modelabel": ["Pad mode", "Modo de pads"], "all": ["All controls", "Todos los controles"], "th_ctl": ["Control", "Control"], "th_fn": ["What it does in Traktor", "Qué hace en Traktor"], "th_sh": ["With Shift", "Con Shift"], "what": ["What it does", "Qué hace"], "withshift": ["With Shift", "Con Shift"], "noshift": ["No extra function.", "Sin función extra."], "padsgen": ["Pads in general", "Pads en general"], "mode": ["Mode", "Modo"], "bank": ["bank", "banco"], "screen": ["not used in Traktor", "no se usa en Traktor"], "footer": ["This is an original, simplified drawing, not official Numark artwork. Numark, Mixstream and Engine DJ are trademarks of inMusic; Traktor is a trademark of Native Instruments. This project is not affiliated with either. The platter, pads and browser need the MIDI translator from this repository running.", "Diagrama propio y simplificado, no es arte oficial de Numark. Numark, Mixstream y Engine DJ son marcas de inMusic; Traktor es marca de Native Instruments. Este proyecto no está afiliado con ninguna de las dos. El plato, los pads y el browser necesitan el traductor MIDI del repositorio corriendo."], "repo": ["Repository and install guide", "Repositorio e instalación"]};
 const PADS = {"cue": {"1": ["Cue 1", "Cue 2", "Cue 3", "Cue 4"], "2": ["Cue 5", "Cue 6", "Cue 7", "Cue 8"]}, "saved": {"1": ["In / Out", "Reloop", "Loop ÷2", "Loop ×2"], "2": ["Jump –4", "Jump +4", "Jump –8", "Jump +8"]}, "auto": {"1": ["4", "8", "16", "32"], "2": ["1/8", "1/4", "1/2", "1"]}, "roll": {"1": ["1/16", "1/8", "1/4", "1/2"], "2": ["1", "2", "4", "8"]}};
-const PADS_SHIFT = {"cue": {"1": ["Borrar 1", "Borrar 2", "Borrar 3", "Borrar 4"], "2": ["Borrar 5", "Borrar 6", "Borrar 7", "Borrar 8"]}};
+const PADS_SHIFT = {"en": {"cue": {"1": ["Delete 1", "Delete 2", "Delete 3", "Delete 4"], "2": ["Delete 5", "Delete 6", "Delete 7", "Delete 8"]}}, "es": {"cue": {"1": ["Borrar 1", "Borrar 2", "Borrar 3", "Borrar 4"], "2": ["Borrar 5", "Borrar 6", "Borrar 7", "Borrar 8"]}}};
 const ORDER = ["browse", "load", "back", "view", "lighting", "control", "level", "eq", "filter", "chfader", "xfader", "meters", "pfl", "hpmix", "hpvol", "fxsel", "fxtog", "shift", "platter", "scratch", "sync", "cue", "play", "pitch", "bend", "pads", "m-cue", "m-saved", "m-auto", "m-roll", "screen", "speakers", "main", "spk"];
 const MODE_INFO = {cue:'m-cue', saved:'m-saved', auto:'m-auto', roll:'m-roll'};
+let lang = 'en';
+try { const s = localStorage.getItem('mixstream-lang'); if (s === 'en' || s === 'es') lang = s; } catch (e) {}
+const L = () => lang === 'en' ? 0 : 1;
+const T = k => UI[k][L()];
 const state = {shift:false, mode:'cue', bank:1, sel:'pads', pad:null};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 $$('.device .ctl').forEach(g => { if (INFO[g.dataset.info].shift || g.dataset.info === 'shift') g.classList.add('has-shift'); });
 
+function shiftLabels(){ const t = PADS_SHIFT[lang][state.mode]; return t ? t[state.bank] : null; }
 function padLabels(){
-  const labels = (state.shift && PADS_SHIFT[state.mode]) ? PADS_SHIFT[state.mode][state.bank] : PADS[state.mode][state.bank];
-  $$('.device [data-pad]').forEach(g => { g.querySelector('.padtxt').textContent = labels[+g.dataset.pad]; });
+  const sl = shiftLabels();
+  const labels = (state.shift && sl) ? sl : PADS[state.mode][state.bank];
+  $$('.device [data-pad]').forEach(g => {
+    g.querySelector('.padtxt').textContent = labels[+g.dataset.pad];
+    g.classList.toggle('has-shift', state.mode === 'cue');
+  });
   $$('.device [data-mode]').forEach(g => {
     g.classList.toggle('modeon', g.dataset.mode === state.mode);
     g.classList.toggle('has-shift', g.dataset.mode === 'cue');
   });
   $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode));
   $('#bank1').setAttribute('aria-pressed', state.bank === 1); $('#bank2').setAttribute('aria-pressed', state.bank === 2);
-  // pads con funcion Shift solo en modo Cue
-  $$('.device [data-pad]').forEach(g => g.classList.toggle('has-shift', state.mode === 'cue'));
 }
 let blinkT = null;
 function blink(){
@@ -266,35 +282,58 @@ function blink(){
     blinkT = setInterval(() => $$('.device .ctl.modeon').forEach(g => g.classList.toggle('blink')), 400);
 }
 
+function staticText(){
+  document.documentElement.lang = lang;
+  document.title = lang === 'en' ? 'Mixstream Pro Go in Traktor' : 'Mixstream Pro Go en Traktor';
+  $$('[data-t]').forEach(el => { if (el.dataset.html) el.innerHTML = T(el.dataset.t); else el.textContent = T(el.dataset.t); });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('#bankgroup').setAttribute('aria-label', T('banklabel')); $('#modes').setAttribute('aria-label', T('modelabel'));
+  $$('.device .scrsub').forEach(t => t.textContent = T('screen'));
+  $$('.device .ctl').forEach(g => g.setAttribute('aria-label', INFO[g.dataset.info].name[L()]));
+  let lastGroup = null, rows = '';
+  ORDER.forEach(k => {
+    const it = INFO[k];
+    if (it.group !== lastGroup) { rows += `<tr class="grp"><td colspan="4">${esc(GROUPS[it.group][L()])}</td></tr>`; lastGroup = it.group; }
+    rows += `<tr data-info="${k}"><td class="n">${esc(it.num)}</td><td class="c">${esc(it.name[L()])}</td><td>${esc(it.func[L()])}</td>` +
+            `<td class="s ${it.shift?'':'none'}">${esc(it.shift ? it.shift[L()] : '—')}</td></tr>`;
+  });
+  $('#tbody').innerHTML = rows;
+  $$('#tbody tr[data-info]').forEach(tr => tr.addEventListener('click', () => {
+    select(tr.dataset.info); $('.devbox').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  }));
+}
+
 function render(){
   document.body.classList.toggle('shift-on', state.shift);
   $('#shiftbtn').setAttribute('aria-pressed', state.shift);
   padLabels(); blink();
   $$('.device .ctl').forEach(g => g.classList.toggle('sel', g.dataset.info === state.sel && (state.pad === null || g.dataset.pad === undefined || +g.dataset.pad === state.pad)));
   $$('#tbody tr[data-info]').forEach(tr => tr.classList.toggle('sel', tr.dataset.info === state.sel));
-  const it = INFO[state.sel];
-  let h = `<h2><span class="num">${esc(it.num)}</span>${esc(it.name)}</h2><div class="grp">${esc(it.group)}</div>`;
+  const it = INFO[state.sel], i = L();
+  let h = `<h2><span class="num">${esc(it.num)}</span>${esc(it.name[i])}</h2><div class="grp">${esc(GROUPS[it.group][i])}</div>`;
   if (state.sel === 'pads' || state.sel.startsWith('m-')) {
     const mi = INFO[MODE_INFO[state.mode]];
-    const labels = PADS[state.mode][state.bank], sl = PADS_SHIFT[state.mode] ? PADS_SHIFT[state.mode][state.bank] : null;
-    h += `<div class="label">Modo ${esc(mi.name.replace(' (modo)',''))} · banco ${state.bank}</div><div class="padgrid">` +
-      labels.map((l,i) => `<div class="${state.pad===i?'on':''} ${sl?'sh-on':''}">${esc(state.shift && sl ? sl[i] : l)}</div>`).join('') + '</div>';
+    const labels = PADS[state.mode][state.bank], sl = shiftLabels();
+    const mname = mi.name[i].replace(/ \((mode|modo)\)$/, '');
+    h += `<div class="label">${T('mode')} ${esc(mname)} · ${T('bank')} ${state.bank}</div><div class="padgrid">` +
+      labels.map((l, j) => `<div class="${state.pad===j?'on':''} ${sl?'sh-on':''}">${esc(state.shift && sl ? sl[j] : l)}</div>`).join('') + '</div>';
   }
   const main = state.sel === 'pads' ? INFO[MODE_INFO[state.mode]] : it;
-  h += `<p class="fn"><span class="tag">Qué hace</span>${esc(main.func)}</p>`;
-  h += main.shift ? `<p class="sh"><span class="tag">Con Shift</span>${esc(main.shift)}</p>`
-                  : `<p class="sh none"><span class="tag">Con Shift</span>Sin función extra.</p>`;
-  if (state.sel === 'pads') h += `<p class="sh none"><span class="tag">Pads en general</span>${esc(it.func)}</p>`;
-  h += `<div class="midi">MIDI: ${esc(it.midi)}</div>`;
+  h += `<p class="fn"><span class="tag">${T('what')}</span>${esc(main.func[i])}</p>`;
+  h += main.shift ? `<p class="sh"><span class="tag">${T('withshift')}</span>${esc(main.shift[i])}</p>`
+                  : `<p class="sh none"><span class="tag">${T('withshift')}</span>${T('noshift')}</p>`;
+  if (state.sel === 'pads') h += `<p class="sh none"><span class="tag">${T('padsgen')}</span>${esc(it.func[i])}</p>`;
+  h += `<div class="midi">MIDI: ${esc(it.midi[i])}</div>`;
   $('#panel').innerHTML = h;
 }
 
 function select(info, pad=null){ state.sel = info; state.pad = pad; render(); }
+function setLang(l){ lang = l; try { localStorage.setItem('mixstream-lang', l); } catch (e) {} staticText(); render(); }
 
 $$('.device .ctl').forEach(g => {
   const act = () => {
     const info = g.dataset.info;
-    if (g.dataset.mode) {           // como en la consola: el mismo modo otra vez = banco 2
+    if (g.dataset.mode) {   // like the console: the same mode again = bank 2
       if (state.mode === g.dataset.mode) state.bank = state.bank === 1 ? 2 : 1; else { state.mode = g.dataset.mode; state.bank = 1; }
     }
     if (info === 'shift') state.shift = !state.shift;
@@ -307,20 +346,8 @@ $('#shiftbtn').addEventListener('click', () => { state.shift = !state.shift; ren
 $('#bank1').addEventListener('click', () => { state.bank = 1; render(); });
 $('#bank2').addEventListener('click', () => { state.bank = 2; render(); });
 $$('#modes button').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; state.bank = 1; select(MODE_INFO[b.dataset.mode]); }));
-
-// tabla
-let lastGroup = null, rows = '';
-ORDER.forEach(k => {
-  const it = INFO[k];
-  if (it.group !== lastGroup) { rows += `<tr class="grp"><td colspan="4">${esc(it.group)}</td></tr>`; lastGroup = it.group; }
-  rows += `<tr data-info="${k}"><td class="n">${esc(it.num)}</td><td class="c">${esc(it.name)}</td><td>${esc(it.func)}</td>` +
-          `<td class="s ${it.shift?'':'none'}">${esc(it.shift || '—')}</td></tr>`;
-});
-$('#tbody').innerHTML = rows;
-$$('#tbody tr[data-info]').forEach(tr => tr.addEventListener('click', () => {
-  select(tr.dataset.info); $('.devbox').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
-}));
-render();
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+staticText(); render();
 </script>
 
 </body>
