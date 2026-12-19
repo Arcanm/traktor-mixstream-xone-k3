@@ -10,6 +10,8 @@ Free to use. As far as we know there was no working Traktor mapping for this con
 
 > The Mixstream's touchscreen does not work with Traktor. Everything else on this page is mapped, unless it says otherwise.
 
+**Also here: Allen & Heath Xone:K3.** A three-layer Traktor mapping for the Xone:K3 (stems, effects and a Deck C live input) that runs next to the Mixstream. See [`xone-k3/`](xone-k3/README.md).
+
 ## How it works
 
 ```
@@ -212,6 +214,7 @@ Then remove the device in Traktor under Preferences > Controller Manager.
 | `translator/` | The MIDI translator, its dependencies and the LaunchAgent template. |
 | `docs/` | Interactive map (`index.html`), diagram (`mixstream-pro-go.svg`), MIDI table and the script that builds them (`build_docs.py`). |
 | `tools/` | Scripts used to build and test the mapping (see below). |
+| `xone-k3/` | The Allen & Heath Xone:K3 mapping, its helper, docs and tools ([README](xone-k3/README.md)). |
 
 ### Tools
 
