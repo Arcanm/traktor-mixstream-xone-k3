@@ -74,13 +74,13 @@ again. Connect and power everything before you open Traktor.
 Either way works:
 
 - **Script (recommended).** Quit Traktor, then run
-  `python3 xone-k3/tools/install_k3.py ~/Documents/"Native Instruments"/"Traktor 4.5.1"/"Traktor Settings.tsi" xone-k3/mapping/Xone-K3-v24.tsi`.
+  `python3 xone-k3/tools/install_k3.py ~/Documents/"Native Instruments"/"Traktor 4.5.1"/"Traktor Settings.tsi" xone-k3/mapping/Xone-K3-v1.tsi`.
   Back up that file first. It replaces only the device called "Xone K3 …" (any other controller, audio and
   routing stay as they are), turns on 4 FX units, puts Reverb in units 3 and 4 if they are empty, assigns
   unit 3 to Deck A and unit 4 to Deck B if they are unassigned, and puts unit 1 back in Insert mode.
   `tools/apply_k3_on_close.sh` does the same and waits for you to quit Traktor.
 - **By hand.** Preferences > Controller Manager > Add... > Import TSI > Import Other... and open
-  [`mapping/Xone-K3-v24.tsi`](mapping/Xone-K3-v24.tsi). Set In-Port and Out-Port to **Xone K3 Traktor**
+  [`mapping/Xone-K3-v1.tsi`](mapping/Xone-K3-v1.tsi). Set In-Port and Out-Port to **Xone K3 Traktor**
   (not `XONE:K3`), and turn on 4 FX units in Preferences > Effects. Import it only once.
 
 ### 4. Green layer (optional)
@@ -165,13 +165,13 @@ rm ~/Library/LaunchAgents/com.mixstream.k3helper.plist
 rm -r ~/Scripts/mixstream/k3
 ```
 
-Then remove the "Xone K3 v24" device in Traktor under Preferences > Controller Manager.
+Then remove the "Xone K3 v1" device in Traktor under Preferences > Controller Manager.
 
 ## What's in this folder
 
 | Folder | Contents |
 |---|---|
-| `mapping/` | The Traktor mapping (v24). |
+| `mapping/` | The Traktor mapping (version 1). |
 | `helper/` | `k3_helper.py`, the K3 map colours it resends, its dependencies and the LaunchAgent template. |
 | `docs/` | Interactive map (`index.html`) and the [MIDI table](docs/midi-table.md). |
 | `tools/` | Scripts used to build and install the mapping. |

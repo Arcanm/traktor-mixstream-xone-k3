@@ -211,7 +211,7 @@ for i, (name, mt, cmd, head, tail, comment) in enumerate(entries):
 ddcb = build_tlv('CMAS', cmas) + build_tlv('DCBM', dcbm)
 
 ddat = (build_tlv('DDIF', base['DDIF']) + build_tlv('DDIV', base['DDIV']) +
-        build_tlv('DDIC', s16('Mixstream Pro Go v20')) +
+        build_tlv('DDIC', s16('Mixstream Pro Go v1')) +
         build_tlv('DDPT', s16(PORT) + s16(PORT)) +
         build_tlv('DDDC', dddc) + build_tlv('DDCB', ddcb) + build_tlv('DVST', base['DVST']))
 devi = s16('Generic MIDI') + build_tlv('DDAT', ddat)

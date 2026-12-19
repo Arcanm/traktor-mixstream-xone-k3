@@ -1,4 +1,4 @@
-"""Builds Xone-K3-vN.tsi: one Generic MIDI device of its own (it does not touch the Mixstream device).
+"""Builds Xone-K3-vN.tsi (N = the version, written in the device name): one Generic MIDI device of its own (it does not touch the Mixstream device).
 
 Every entry is cloned from Traktor factory templates and then retargeted. Put these templates (they belong to
 Native Instruments and other makers, so they are not included) in one folder:
@@ -238,9 +238,9 @@ for c, u in enumerate(U):
 
 # === GREEN LAYER (Deck C, e.g. a drum machine on Live Input) =====================================
 # k3_helper.py sends on CHANNEL 13, only in the green layer: fader 1 (volume), note 24 (Deck C cue)
-# and note 125 = MIDI Clock SYNC. Since v24 there is no clock start/stop.
+# and note 125 = MIDI Clock SYNC. There is no clock start/stop.
 # Donors: factory DDJ-T1 (NI), Mixer.C.Vol (cmd 102) and Mixer.C.Cue (cmd 119), both on Deck C (2).
-if int(VER) >= 23:
+if True:   # green layer
     G, DECK_C = 13, 2
     VOL_C, CUE_C, CUE_C_LED = ('t1', 0, 269), ('t1', 0, 211), ('t1', 0, 229)
     assert donors[VOL_C][1] == 102 and donors[CUE_C][1] == donors[CUE_C_LED][1] == 119
@@ -249,9 +249,7 @@ if int(VER) >= 23:
     add(CUE_C_LED, note(24, G), 'GREEN Deck C: cue light', target=DECK_C, cond=NOCOND)
     # command numbers (cmdr KnownCommands.cs): Clock Send 2468 (on/off), Clock Trigger MIDI Sync 2473 (trigger), both global
     CLOCK_SEND, CLOCK_SYNC = 2468, 2473
-    if int(VER) == 23: add(CUE_C, note(25, G), 'GREEN MIDI Clock: start/stop (Clock Send)', cmd=CLOCK_SEND, target=0, cond=NOCOND)
-    if int(VER) == 23: add(CUE_C_LED, note(25, G), 'GREEN MIDI Clock: light', cmd=CLOCK_SEND, target=0, cond=NOCOND)
-    add(CUE_C, note(125, G), 'GREEN %sMIDI Clock: resync (Clock Trigger MIDI Sync)' % ('SHIFT + ' if int(VER) == 23 else ''), cmd=CLOCK_SYNC, target=0, cond=NOCOND, interaction=0)
+    add(CUE_C, note(125, G), 'GREEN MIDI Clock: resync (Clock Trigger MIDI Sync)', cmd=CLOCK_SYNC, target=0, cond=NOCOND, interaction=0)
 
 # === pick ANY effect in any slot (for the banks on matrix row 1, sent by k3_helper.py) ===
 #   channel 1 + unit*3 + slot (Ch01-Ch12), note = Traktor effect number (Effect 1/2/3 Selector, direct)
