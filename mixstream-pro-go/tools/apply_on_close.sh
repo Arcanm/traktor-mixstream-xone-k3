@@ -1,7 +1,7 @@
 #!/bin/bash
 # Developer helper: waits until Traktor is closed, backs up your Traktor settings,
 # (optionally) swaps in a new translator, loads a new mapping into Traktor Settings.tsi and opens Traktor again.
-# Usage: tools/apply_on_close.sh <Mixstream-Pro-Go-vN.tsi>
+# Usage: mixstream-pro-go/tools/apply_on_close.sh <Mixstream-Pro-Go-vN.tsi>
 # Edit the paths below to match your setup.
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

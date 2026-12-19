@@ -2,11 +2,13 @@
 - Audio device MIXSTREAM PRO GO Audio, Master 1/2 and Monitor (headphones) 3/4.
 - Replaces every 'Mixstream Pro Go ...' controller with the one from the new .tsi (or adds it),
   so the mapping is never loaded twice.
-Usage: python3 update_settings.py <Traktor Settings.tsi> <Mixstream-Pro-Go-vN.tsi>
+Usage: python3 update_settings.py <Traktor Settings.tsi> <Mixstream-Pro-Go-vN.tsi> [--keep-audio]
+  --keep-audio   only swap the controller; leave the audio device and routing as they are
 """
 import sys, re, base64, struct
 
 SET, NEW = sys.argv[1], sys.argv[2]
+KEEP_AUDIO = '--keep-audio' in sys.argv[3:]
 
 def tlv(data, off=0):
     out = []
@@ -55,10 +57,11 @@ def setv(name, value, typ):
         xml = re.sub(pat, rep, xml)
     else:
         xml = xml.replace('</TraktorSettings>', rep + '></Entry>\n</TraktorSettings>')
-setv('Audio.DeviceName.Mac', 'MIXSTREAM PRO GO Audio', 3)
-setv('Routing.Out.Internal.Master.Left', 0, 1)
-setv('Routing.Out.Internal.Master.Right', 1, 1)
-setv('Routing.Out.Internal.Monitor.Left', 2, 1)
-setv('Routing.Out.Internal.Monitor.Right', 3, 1)
+if not KEEP_AUDIO:
+    setv('Audio.DeviceName.Mac', 'MIXSTREAM PRO GO Audio', 3)
+    setv('Routing.Out.Internal.Master.Left', 0, 1)
+    setv('Routing.Out.Internal.Master.Right', 1, 1)
+    setv('Routing.Out.Internal.Monitor.Left', 2, 1)
+    setv('Routing.Out.Internal.Monitor.Right', 3, 1)
 open(SET, 'w', encoding='utf-8').write(xml)
 print('devices before', len(devl), 'removed', removed, 'now', len(devl2), '| new:', comment(new_dev))
