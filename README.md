@@ -10,6 +10,8 @@ Free to use. As far as we know there was no working Traktor mapping for this con
 
 > The Mixstream's touchscreen does not work with Traktor. Everything else on this page is mapped, unless it says otherwise.
 
+**Also here: Allen & Heath Xone:K3.** A three-layer Traktor mapping for the Xone:K3 (stems, effects and a Deck C live input) that runs next to the Mixstream. See [`xone-k3/`](xone-k3/README.md).
+
 ## How it works
 
 ```
@@ -71,7 +73,7 @@ If you installed the translator somewhere else, change the paths inside the `.pl
 ### 3. Import the mapping into Traktor
 
 1. Open Traktor and go to **Preferences > Controller Manager**.
-2. Under **Device**, click **Add...**, choose **Import TSI > Import Other...** and open [`mapping/Mixstream-Pro-Go-v20.tsi`](mapping/Mixstream-Pro-Go-v20.tsi).
+2. Under **Device**, click **Add...**, choose **Import TSI > Import Other...** and open [`mapping/Mixstream-Pro-Go-v1.tsi`](mapping/Mixstream-Pro-Go-v1.tsi).
 3. Set **In-Port** and **Out-Port** to **Mixstream Traktor** (the translator's port, not `MIXSTREAM PRO GO`).
 4. Import the mapping **only once**. If there are two "Mixstream Pro Go" devices in the list, every message arrives twice: Play, Sync and the other on/off buttons cancel themselves and the encoder jumps two steps at a time. Delete the duplicates.
 
@@ -208,10 +210,12 @@ Then remove the device in Traktor under Preferences > Controller Manager.
 
 | Folder | Contents |
 |---|---|
-| `mapping/` | The Traktor mapping (v20). |
+| `mapping/` | The Traktor mapping (version 1). |
 | `translator/` | The MIDI translator, its dependencies and the LaunchAgent template. |
 | `docs/` | Interactive map (`index.html`), diagram (`mixstream-pro-go.svg`), MIDI table and the script that builds them (`build_docs.py`). |
 | `tools/` | Scripts used to build and test the mapping (see below). |
+| `CHANGELOG.md` | Versions of both mappings. |
+| `xone-k3/` | The Allen & Heath Xone:K3 mapping, its helper, docs and tools ([README](xone-k3/README.md)). |
 
 ### Tools
 

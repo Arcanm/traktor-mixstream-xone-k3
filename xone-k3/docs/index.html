@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xone K3 in Traktor</title>
+<meta name="description" content="Interactive map of the Xone:K3 mapping for Traktor Pro 4 (Xone-K3-v1): red, blue and green layers and Shift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Same format as the Mixstream Pro Go map: controller drawing + detail panel, layer and Shift toggles, reference table.
+   VOICE: hands-on manual. IDEA: the K3 itself, lit as in Traktor. PICTURE: the K3 face with its LEDs per layer.
+   COLOUR: dark console, red layer / blue layer accent, amber for Shift. TYPE: Barlow Condensed + Barlow. LAYOUT: device left, panel right, table below. */
+:root{
+  --bg:#e9edf1; --surface:#ffffff; --fg:#13171c; --muted:#5a6573; --line:#d3d9e0;
+  --red:#c8262b; --red-soft:#f8dcdc; --blue:#1f62d6; --blue-soft:#dbe6fa; --green:#1d8a3a; --green-soft:#d9f2df;
+  --accent:var(--red); --accent-soft:var(--red-soft); --shift:#b86e00; --shift-soft:#fbecd2;
+  --dev-body:#16191d; --dev-edge:#3a414a; --dev-plate:#1d2126; --dev-ctl:#2b3138; --dev-ctl-edge:#59636e;
+  --dev-lbl:#aeb8c3; --dev-cap:#f1f4f7; --dev-sel:#ffffff; --dev-led-shift:#ffb547;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1114; --surface:#161a1f; --fg:#e6ebf0; --muted:#97a2ae; --line:#29303a;
+  --red:#ff6b6b; --red-soft:#4a1c1e; --blue:#6aa2ff; --blue-soft:#15284a; --green:#5fd37e; --green-soft:#12361d; --shift:#ffb547; --shift-soft:#3d2a0c; --dev-edge:#46505b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1114; --surface:#161a1f; --fg:#e6ebf0; --muted:#97a2ae; --line:#29303a;
+  --red:#ff6b6b; --red-soft:#4a1c1e; --blue:#6aa2ff; --blue-soft:#15284a; --green:#5fd37e; --green-soft:#12361d; --shift:#ffb547; --shift-soft:#3d2a0c; --dev-edge:#46505b; color-scheme:dark}
+body.layer-blue{--accent:var(--blue); --accent-soft:var(--blue-soft)}
+body.layer-green{--accent:var(--green); --accent-soft:var(--green-soft)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--f-body);margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(16px,4vw) 56px;display:grid;gap:28px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.eyebrow{font:600 15px var(--f-display);color:var(--accent)}
+h1{font:700 clamp(30px,4.4vw,46px)/1.05 var(--f-display);margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.lede b{color:var(--fg);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:860px){.stage{grid-template-columns:minmax(320px,440px) minmax(0,1fr)}}
+.devbox{max-width:440px;width:100%;margin:0 auto}
+.devbox svg{display:block;width:100%;height:auto}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.side{display:grid;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg-group{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg-group button{all:unset;cursor:pointer;font:600 15px var(--f-display);padding:10px 14px;color:var(--muted);min-height:24px}
+.seg-group button+button{border-left:1px solid var(--line)}
+.seg-group button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+#layergroup button[data-layer="red"][aria-pressed="true"]{background:var(--red-soft);color:var(--red)}
+#layergroup button[data-layer="blue"][aria-pressed="true"]{background:var(--blue-soft);color:var(--blue)}
+#layergroup button[data-layer="green"][aria-pressed="true"]{background:var(--green-soft);color:var(--green)}
+.seg-group button:focus-visible,.shiftbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shiftbtn{all:unset;cursor:pointer;font:700 15px var(--f-display);padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);min-height:24px}
+.shiftbtn[aria-pressed="true"]{background:var(--shift-soft);border-color:var(--shift);color:var(--shift)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.panel h2{font:700 26px/1.05 var(--f-display);margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{font:700 13px var(--f-mono);min-width:26px;height:26px;padding:0 6px;border-radius:13px;display:inline-grid;place-items:center;background:var(--fg);color:var(--bg)}
+.chip{font:600 13px var(--f-display);padding:2px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.chip.both{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.panel p{margin:0}
+.this{font:600 17px var(--f-display)}
+.fn{border-left:3px solid var(--accent);padding-left:12px}
+.sh{border-left:3px solid var(--shift);padding-left:12px}
+.sh.none{border-left-color:var(--line);color:var(--muted)}
+.tag{font:700 13px var(--f-display);display:block;margin-bottom:2px}
+.fn .tag{color:var(--accent)} .sh .tag{color:var(--shift)} .sh.none .tag{color:var(--muted)}
+.midi{font:13px/1.5 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.minigrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.minigrid div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font:600 14px/1.2 var(--f-display)}
+.minigrid div.on{border-color:var(--accent);color:var(--accent)}
+/* device */
+.device .body{fill:var(--dev-body);stroke:var(--dev-edge);stroke-width:2}
+.device .plate{fill:var(--dev-plate);stroke:#2f353d}
+.device .brand{fill:#7d8792;font:700 13px var(--f-display);letter-spacing:3px;text-anchor:middle}
+.device .brand2{fill:#5d6772;font:600 10px var(--f-display);letter-spacing:2px;text-anchor:middle}
+.device .hit{fill:transparent}
+.device .knob{fill:var(--dev-ctl);stroke:var(--dev-ctl-edge);stroke-width:1.5}
+.device .encring{fill:#101316;stroke:#3a414a;stroke-width:1.5}
+.device .tick{stroke:#e8edf2;stroke-width:2;stroke-linecap:round}
+.device .btn{fill:#262b31;stroke:var(--dev-ctl-edge);stroke-width:1.2}
+.device .led{stroke:none}
+.device .lbl{fill:var(--dev-lbl);font:600 9px var(--f-display);letter-spacing:.4px;text-anchor:middle;pointer-events:none}
+.device .cap{fill:var(--dev-cap);font:700 9px var(--f-display);letter-spacing:.3px;text-anchor:middle;pointer-events:none}
+.device .slot{fill:#0c0e10} .device .fcap{fill:#3a414a;stroke:#78838f} .device .fline{stroke:#e8edf2;stroke-width:1.5}
+.device .ctl{cursor:pointer;outline:none}
+.device .ctl .knob,.device .ctl .btn,.device .ctl .fcap{transition:stroke .15s}
+.device .ctl:hover .knob,.device .ctl:hover .btn,.device .ctl:hover .fcap{stroke:var(--dev-sel)}
+.device .ctl:focus-visible .hit{stroke:var(--dev-sel);stroke-width:2;stroke-dasharray:3 3}
+.device .ctl.sel .knob,.device .ctl.sel .btn,.device .ctl.sel .fcap{stroke:var(--dev-sel);stroke-width:3}
+body.shift-on .device .ctl.has-shift .knob,body.shift-on .device .ctl.has-shift .btn{stroke:var(--dev-led-shift);stroke-width:2.5}
+body.shift-on .device .ctl.has-shift .cap,body.shift-on .device .ctl.has-shift .lbl{fill:var(--dev-led-shift)}
+body.shift-on .device .ctl:not(.has-shift){opacity:.4}
+/* banks */
+.banks{display:grid;gap:12px}
+.banks h2,.ref h2{font:700 28px var(--f-display);margin:0}
+.banks p{margin:0;color:var(--muted);max-width:75ch}
+.bankrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bank{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px}
+.bank h3{margin:0;font:700 22px var(--f-display);display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.bank dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.bank dt{font:600 14px var(--f-display);color:var(--muted)}
+.bank dd{margin:0}
+/* table */
+.ref{display:grid;gap:12px}
+.tablewrap{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+thead th{font:600 14px var(--f-display);color:var(--muted);background:var(--bg)}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:var(--accent-soft)}
+tbody tr:last-child td{border-bottom:0}
+td.n{font:600 13px var(--f-mono);color:var(--muted);width:48px;white-space:nowrap}
+td.c{font:700 17px var(--f-display);width:190px}
+td.s{color:var(--shift)} td.s.none{color:var(--muted)}
+tr.grp td{background:var(--bg);font:700 14px var(--f-display);color:var(--muted);cursor:default;padding:7px 14px}
+tr.grp.red td{color:var(--red)} tr.grp.blue td{color:var(--blue)} tr.grp.green td{color:var(--green)}
+footer{color:var(--muted);font-size:13px;max-width:80ch}
+@media (max-width:700px){thead{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr}td{border-bottom:0;padding:4px 14px}td.n{padding-top:12px}td.c{width:auto;padding-top:10px;padding-left:0}tbody tr td:nth-child(3),tbody tr td:nth-child(4){grid-column:1/-1}tbody tr td:nth-child(4){padding-bottom:12px;border-bottom:1px solid var(--line)}tr.grp td{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <header class="top">
+    <div style="display:grid;gap:6px">
+      <div class="eyebrow" data-t="eyebrow"></div>
+      <h1 data-t="title"></h1>
+      <p class="lede" data-t="lede" data-html="1"></p>
+    </div>
+    <div class="seg-group lang" role="group" aria-label="Language / Idioma">
+      <button data-lang="en" aria-pressed="true">English</button><button data-lang="es" aria-pressed="false">Español</button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div>
+      <div class="devbox" id="devbox"></div>
+      <p class="hint" data-t="hint"></p>
+    </div>
+    <aside class="side">
+      <div class="bar">
+        <div class="seg-group" role="group" id="layergroup">
+          <button data-layer="red" aria-pressed="true" data-t="red"></button><button data-layer="blue" aria-pressed="false" data-t="blue"></button><button data-layer="green" aria-pressed="false" data-t="green"></button>
+        </div>
+        <button class="shiftbtn" id="shiftbtn" aria-pressed="false">SHIFT</button>
+      </div>
+      <div class="panel" id="panel" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section class="banks">
+    <h2 data-t="banks"></h2>
+    <p data-t="banksub"></p>
+    <div class="bankrow" id="bankrow"></div>
+  </section>
+
+  <section class="ref">
+    <h2 data-t="all"></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th data-t="th_ctl"></th><th data-t="th_fn"></th><th data-t="th_sh"></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <footer data-t="footer"></footer>
+</div>
+
+<script>
+{
+const C = {or:'#ff7a1a', vi:'#a24bff', gr:'#2fd04f', lb:'#3fa9ff', rd:'#ff3434', bl:'#2f6bff', te:'#18c7b4', pb:'#9fd0ff'};
+const UI = {
+  title:['Allen & Heath Xone:K3 in Traktor','Allen & Heath Xone:K3 en Traktor'],
+  eyebrow:['Xone-K3-v1 · Traktor Pro 4','Xone-K3-v1 · Traktor Pro 4'],
+  lede:['Tap any control on the K3 to see what it does in Traktor. The K3 has three layers: <b>red</b> for stems and <b>blue</b> for effects, switched with the LAYER button, and <b>green</b> for Deck C (a live input such as a drum machine), opened with SHIFT + LAYER. Turn on <b>SHIFT</b> to see the secondary functions. Columns 1–2 control Deck A and columns 3–4 Deck B.',
+        'Toca cualquier control de la K3 para ver qué hace en Traktor. La K3 tiene tres capas: la <b>roja</b> para stems y la <b>azul</b> para efectos, que se cambian con el botón LAYER, y la <b>verde</b> para el Deck C (una entrada en vivo, como una caja de ritmos), que se abre con SHIFT + LAYER. Prende <b>SHIFT</b> para ver las funciones secundarias. Las columnas 1–2 manejan el Deck A y las 3–4 el Deck B.'],
+  hint:['The buttons on the drawing show the K3 lights in each layer. LAYER and SHIFT on the drawing also work.','Los botones del dibujo muestran las luces de la K3 en cada capa. LAYER y SHIFT del dibujo también funcionan.'],
+  red:['Red layer · stems','Capa roja · stems'], blue:['Blue layer · effects','Capa azul · efectos'], green:['Green layer · Deck C','Capa verde · Deck C'],
+  both:['Red and blue layers','Capas roja y azul'],
+  banks:['Effect banks (blue layer)','Bancos de efectos (capa azul)'],
+  banksub:['Matrix row 1 in the blue layer loads one of these banks into each FX unit. Columns 1 and 3 get combo A, columns 2 and 4 combo B. No reverb, gater or noise here: an external effects unit does those.',
+           'La fila 1 de la matriz en la capa azul carga uno de estos bancos en cada unidad de efectos. Las columnas 1 y 3 reciben el combo A y las 2 y 4 el combo B. Aquí no hay reverb, gater ni ruido: eso lo hace una unidad de efectos externa.'],
+  combA:['Combo A · columns 1, 3','Combo A · columnas 1 y 3'], combB:['Combo B · columns 2, 4','Combo B · columnas 2 y 4'],
+  start:['Loaded when Traktor opens','Se carga al abrir Traktor'],
+  all:['All controls','Todos los controles'], th_ctl:['Control','Control'], th_fn:['What it does in Traktor','Qué hace en Traktor'], th_sh:['With SHIFT','Con SHIFT'],
+  thisone:['This control','Este control'], what:['What it does','Qué hace'], withshift:['With SHIFT','Con SHIFT'], noshift:['No extra function.','Sin función extra.'],
+  units:['FX units per column','Unidades de efectos por columna'],
+  footer:['This is an original, simplified drawing based on the layout of the Xone:K3, not official Allen & Heath artwork. Xone is a trademark of Allen & Heath; Traktor is a trademark of Native Instruments. Not affiliated with either. Every layer, the lights and the banks need the k3_helper.py helper running.',
+          'Diagrama propio y simplificado basado en el acomodo de la Xone:K3, no es arte oficial de Allen & Heath. Xone es marca de Allen & Heath y Traktor de Native Instruments. Sin afiliación con ninguna. Todas las capas, las luces y los bancos necesitan el ayudante k3_helper.py corriendo.']
+};
+const GROUPS = {both:UI.both, red:UI.red, blue:UI.blue, green:UI.green};
+const INFO = {
+  filt:{num:1,name:['Filter encoders','Encoders de filtro'],layer:'both',
+    func:['Encoder 1 = Deck A, encoder 4 = Deck B. Turn: the channel filter (Traktor Mixer FX); it switches on by itself when you turn it. Push: back to the centre. The ring LED is red while the filter is on.','Encoder 1 = Deck A, encoder 4 = Deck B. Girar: el filtro del canal (Mixer FX de Traktor); se prende solo al girarlo. Apretar: regresa al centro. La luz se pone roja mientras el filtro está prendido.'],
+    shift:['SHIFT + turn: choose the channel Mixer FX (Filter, Reverb, Dual Delay, Noise, Time Gater).','SHIFT + girar: elegir el Mixer FX del canal (Filter, Reverb, Dual Delay, Noise, Time Gater).'],
+    midi:['CC 0 / CC 3 · push notes 52 / 55 (channel 15)','CC 0 / CC 3 · apretar notas 52 / 55 (canal 15)']},
+  loop:{num:2,name:['Loop encoders','Encoders de loop'],layer:'both',
+    func:['Encoder 2 = Deck A, encoder 3 = Deck B. Turn: loop size. Push: auto loop on or off. Green LED while the loop is on.','Encoder 2 = Deck A, encoder 3 = Deck B. Girar: tamaño del loop. Apretar: prende o apaga el auto loop. Luz verde mientras el loop está prendido.'],
+    shift:['SHIFT + turn: moves the track 4 beats back or forward (moves the loop if one is on).','SHIFT + girar: mueve la canción 4 beats atrás o adelante (si hay loop prendido, mueve el loop).'],
+    midi:['CC 1 / CC 2 · push notes 53 / 54','CC 1 / CC 2 · apretar notas 53 / 54']},
+  stemk:{num:3,name:['Stem knobs','Perillas de stems'],layer:'red',
+    func:['Rows 1–2: volume of each stem. Row 1: drums and bass. Row 2: melody (other) and vocals. Columns 1–2 = Deck A, 3–4 = Deck B.','Filas 1–2: volumen de cada stem. Fila 1: batería y bajo. Fila 2: melodía (other) y voz. Columnas 1–2 = Deck A, 3–4 = Deck B.'],
+    shift:null, midi:['CC 4–11','CC 4–11']},
+  acapk:{num:4,name:['Acapella knobs','Perillas acapella'],layer:'red',
+    func:['Row 3, columns 1 and 3: fades everything except the vocals (drums, bass and melody) of Deck A / Deck B. Moving it brings back stems that were cut and turns acapella off.','Fila 3, columnas 1 y 3: desvanece todo menos la voz (batería, bajo y melodía) del Deck A / Deck B. Al moverla regresan los stems cortados y se apaga el acapella.'],
+    shift:null, midi:['CC 12 / CC 14','CC 12 / CC 14']},
+  instk:{num:5,name:['Instrumental knobs','Perillas instrumental'],layer:'red',
+    func:['Row 3, columns 2 and 4: vocal volume of Deck A / Deck B. Moving it brings the vocals back and turns instrumental off.','Fila 3, columnas 2 y 4: volumen de la voz del Deck A / Deck B. Al moverla regresa la voz y se apaga el instrumental.'],
+    shift:null, midi:['CC 13 / CC 15','CC 13 / CC 15']},
+  stemb:{num:6,name:['Stem buttons','Botones de stems'],layer:'red',
+    func:['Rows 1–2: cut or bring back each stem. Lit = it plays, off = cut. Drums orange, bass violet, melody green, vocals light blue.','Filas 1–2: cortar o regresar cada stem. Prendido = suena, apagado = cortado. Batería naranja, bajo morado, melodía verde, voz azul claro.'],
+    shift:null, midi:['Notes 44–51','Notas 44–51']},
+  acapb:{num:7,name:['Acapella buttons','Botones acapella'],layer:'red',
+    func:['Row 3, columns 1 and 3: only the vocals of Deck A / Deck B. Press again to bring everything back. Turning it on switches instrumental off.','Fila 3, columnas 1 y 3: solo la voz del Deck A / Deck B. Presiona otra vez para regresar todo. Si lo prendes se apaga el instrumental.'],
+    shift:null, midi:['Notes 40 / 42','Notas 40 / 42']},
+  instb:{num:8,name:['Instrumental buttons','Botones instrumental'],layer:'red',
+    func:['Row 3, columns 2 and 4: everything except the vocals. Press again to bring them back. Turning it on switches acapella off.','Fila 3, columnas 2 y 4: todo menos la voz. Presiona otra vez para regresarla. Si lo prendes se apaga el acapella.'],
+    shift:null, midi:['Notes 41 / 43','Notas 41 / 43']},
+  j4:{num:9,name:['Beatjump ±4','Brincar ±4'],layer:'red',
+    func:['Matrix row 1: jump 4 beats back (–) or forward (+). Columns 1–2 = Deck A, 3–4 = Deck B. Always lit in the deck colour.','Matriz fila 1: brincar 4 beats atrás (–) o adelante (+). Columnas 1–2 = Deck A, 3–4 = Deck B. Siempre prendidos con el color del deck.'],
+    shift:null, midi:['Notes 36–39','Notas 36–39']},
+  j32:{num:10,name:['Beatjump ±32','Brincar ±32'],layer:'red',
+    func:['Matrix row 2: jump 32 beats back (–) or forward (+). Columns 1–2 = Deck A, 3–4 = Deck B.','Matriz fila 2: brincar 32 beats atrás (–) o adelante (+). Columnas 1–2 = Deck A, 3–4 = Deck B.'],
+    shift:null, midi:['Notes 32–35','Notas 32–35']},
+  fxk:{num:11,name:['Effect knobs','Perillas de efecto'],layer:'blue',
+    func:['Rows 1–3 = amount of effect 1, 2 and 3. Each column is one FX unit, the same as the faders: column 1 = unit 1, column 2 = unit 3 (Deck A), column 3 = unit 4, column 4 = unit 2 (Deck B).','Filas 1–3 = cantidad del efecto 1, 2 y 3. Cada columna es una unidad de efectos, igual que los faders: columna 1 = unidad 1, columna 2 = unidad 3 (Deck A), columna 3 = unidad 4, columna 4 = unidad 2 (Deck B).'],
+    shift:null, midi:['CC 4–15, sent on channel 14 by the helper','CC 4–15, el ayudante los manda por el canal 14']},
+  fxb:{num:12,name:['Effect buttons','Botones de efecto'],layer:'blue',
+    func:['Rows 1–3: switch effect 1, 2 or 3 of the column\'s unit on or off. Bright = on, very dim = off. Red for Deck A\'s units (columns 1–2), blue for Deck B\'s (columns 3–4).','Filas 1–3: prender o apagar el efecto 1, 2 o 3 de la unidad de esa columna. Fuerte = prendido, muy tenue = apagado. Rojo en las unidades del Deck A (columnas 1–2), azul en las del Deck B (columnas 3–4).'],
+    shift:null, midi:['Notes 40–51, sent on channel 14 by the helper','Notas 40–51, el ayudante las manda por el canal 14']},
+  bank:{num:13,name:['Effect banks','Bancos de efectos'],layer:'blue',
+    func:['Matrix row 1, one button per unit: loads a bank of three effects into that unit and leaves them off. Each press = next bank: red techno, blue melodic techno, orange afro house. The LED shows the bank. When Traktor opens, all four units load techno.','Matriz fila 1, un botón por unidad: carga un banco de tres efectos en esa unidad y los deja apagados. Cada toque = siguiente banco: rojo techno, azul techno melódico, naranja afro house. La luz muestra el banco. Al abrir Traktor las cuatro unidades cargan techno.'],
+    shift:['SHIFT + press: previous bank.','SHIFT + toque: banco anterior.'], midi:['Notes 36–39 (handled by the helper)','Notas 36–39 (las maneja el ayudante)']},
+  unit:{num:14,name:['Unit off / back','Apagar / regresar unidad'],layer:'blue',
+    func:['Matrix row 2: switches off every effect that is on in that unit and remembers them. Press again to bring them back. Lit while the unit has something on.','Matriz fila 2: apaga todos los efectos prendidos de esa unidad y los recuerda. Presiona otra vez para regresarlos. Se prende mientras la unidad tiene algo prendido.'],
+    shift:null, midi:['Notes 32–35 (handled by the helper)','Notas 32–35 (las maneja el ayudante)']},
+  fader:{num:15,name:['Faders','Faders'],layer:'both',
+    func:['Dry/wet of each FX unit: fader 1 = unit 1, fader 2 = unit 3 (Deck A), fader 3 = unit 4, fader 4 = unit 2 (Deck B). Moving it also assigns the unit to its deck. It only gives volume to the effects that are on; it does not switch any on.','Dry/wet de cada unidad de efectos: fader 1 = unidad 1, fader 2 = unidad 3 (Deck A), fader 3 = unidad 4, fader 4 = unidad 2 (Deck B). Al moverlo también asigna la unidad a su deck. Solo le da volumen a los efectos prendidos; no prende ninguno.'],
+    shift:null, midi:['CC 16–19','CC 16–19']},
+  play:{num:16,name:['Play','Play'],layer:'both',
+    func:['Matrix row 3, columns 1 and 4: play / pause of Deck A / Deck B. Green LED.','Matriz fila 3, columnas 1 y 4: play / pausa del Deck A / Deck B. Luz verde.'],
+    shift:null, midi:['Notes 28 / 31','Notas 28 / 31']},
+  sync:{num:17,name:['Sync','Sync'],layer:'both',
+    func:['Matrix row 3, columns 2 and 3: sync of Deck A / Deck B. Blue LED.','Matriz fila 3, columnas 2 y 3: sync del Deck A / Deck B. Luz azul.'],
+    shift:null, midi:['Notes 29 / 30','Notas 29 / 30']},
+  reset:{num:18,name:['Reset','Reset'],layer:'both',
+    func:['Matrix row 4, columns 1 and 4: puts the deck back to normal. All stems at full volume, acapella and instrumental off, effects back on the whole track, filter centred and off, the deck\'s effects off and dry/wet at zero. It blinks when there is something to reset.','Matriz fila 4, columnas 1 y 4: regresa el deck a la normalidad. Todos los stems al máximo, acapella e instrumental apagados, efectos otra vez sobre toda la canción, filtro al centro y apagado, efectos del deck apagados y dry/wet en cero. Parpadea cuando hay algo que resetear.'],
+    shift:null, midi:['Notes 24 / 27','Notas 24 / 27']},
+  dest:{num:19,name:['FX destination','Destino de efectos'],layer:'both',
+    func:['Matrix row 4, columns 2 and 3: which part of the track the deck\'s effects hit. Each press = next: whole track, drums, bass, melody, vocals. The LED shows it: deck colour, orange, violet, teal, pale blue.','Matriz fila 4, columnas 2 y 3: a qué parte de la canción le pegan los efectos del deck. Cada toque = siguiente: toda la canción, batería, bajo, melodía, voz. La luz lo indica: color del deck, naranja, morado, turquesa, azul pálido.'],
+    shift:null, midi:['Notes 25 / 26','Notas 25 / 26']},
+  layer:{num:20,name:['LAYER','LAYER'],layer:'both',
+    func:['Switches between the red layer (stems) and the blue layer (effects); its LED shows which one is on. Knobs, top buttons and matrix rows 1–2 change. Encoders, faders, matrix rows 3–4 and SHIFT stay the same. From the green layer, LAYER goes back to red.','Cambia entre la capa roja (stems) y la azul (efectos); su luz muestra cuál está activa. Cambian las perillas, los botones de arriba y las filas 1–2 de la matriz. Los encoders, faders, filas 3–4 de la matriz y SHIFT no cambian. Desde la capa verde, LAYER regresa a la roja.'],
+    shift:['SHIFT + LAYER: green layer (Deck C). The LAYER LED turns green.','SHIFT + LAYER: capa verde (Deck C). La luz de LAYER se pone verde.'], midi:['Note 12 (handled by the helper, it does not reach Traktor)','Nota 12 (la maneja el ayudante, no llega a Traktor)']},
+  brL:{num:21,name:['Left encoder (browser)','Encoder izquierdo (browser)'],layer:'both',
+    func:['Turn: move through the folders. Push: load the selected track to Deck A as stems. Double push: load it as a normal track.','Girar: moverse por las carpetas. Apretar: cargar la canción seleccionada al Deck A como stems. Doble apretón: cargarla como canción normal.'],
+    shift:['SHIFT + push: open or close the folder. SHIFT + turn: waveform zoom of Deck A.','SHIFT + apretar: abrir o cerrar la carpeta. SHIFT + girar: zoom de la onda del Deck A.'],
+    midi:['CC 20 · push note 13 (double push: the helper sends note 96)','CC 20 · apretar nota 13 (doble: el ayudante manda la nota 96)']},
+  brR:{num:22,name:['Right encoder (browser)','Encoder derecho (browser)'],layer:'both',
+    func:['Turn: move through the tracks. Push: load the selected track to Deck B as stems. Double push: load it as a normal track.','Girar: moverse por las canciones. Apretar: cargar la canción seleccionada al Deck B como stems. Doble apretón: cargarla como canción normal.'],
+    shift:['SHIFT + turn: waveform zoom of Deck B.','SHIFT + girar: zoom de la onda del Deck B.'],
+    midi:['CC 21 · push note 14 (double push: the helper sends note 97)','CC 21 · apretar nota 14 (doble: el ayudante manda la nota 97)']},
+  shift:{num:23,name:['SHIFT','SHIFT'],layer:'both',
+    func:['Hold it for the secondary functions. Dim red LED, bright while you hold it. It is the same Traktor Shift as the Mixstream\'s.','Mantenlo presionado para las funciones secundarias. Luz roja tenue, fuerte mientras lo sostienes. Es el mismo Shift de Traktor que el de la Mixstream.'],
+    shift:null, midi:['Note 15','Nota 15']},
+  volc:{num:24,name:['Deck C volume','Volumen del Deck C'],layer:'green',
+    func:['Fader 1: channel volume of Deck C, with soft takeover. Set Deck C to Live Input in Traktor and plug a drum machine or any other source into its input. Faders 2–4 do nothing in this layer.','Fader 1: volumen del canal del Deck C, con soft takeover. Pon el Deck C en Live Input en Traktor y conecta a su entrada una caja de ritmos u otra fuente. Los faders 2–4 no hacen nada en esta capa.'],
+    shift:null, midi:['CC 16, sent on channel 13 by the helper','CC 16, el ayudante lo manda por el canal 13']},
+  cuec:{num:25,name:['Deck C cue','Cue del Deck C'],layer:'green',
+    func:['Matrix column 1, top button: sends Deck C to the headphones (Traktor Cue). Dim green, bright while it is on.','Matriz columna 1, botón de arriba: manda el Deck C a los audífonos (Cue de Traktor). Verde tenue, fuerte mientras está prendido.'],
+    shift:null, midi:['Note 36, sent to Traktor as note 24 on channel 13 by the helper','Nota 36, el ayudante la manda a Traktor como nota 24 por el canal 13']},
+  clock:{num:26,name:['MIDI Clock sync','Sync del MIDI Clock'],layer:'green',
+    func:['Matrix column 1, second button: resyncs the MIDI Clock that Traktor sends (Clock Trigger MIDI Sync), to put a synced drum machine back on the beat. It never starts or stops the clock. Dim blue, it flashes when you press it.','Matriz columna 1, segundo botón: vuelve a sincronizar el MIDI Clock que manda Traktor (Clock Trigger MIDI Sync), para que una caja de ritmos sincronizada regrese al tiempo. Nunca arranca ni para el reloj. Azul tenue, destella al apretarlo.'],
+    shift:null, midi:['Note 32, sent to Traktor as note 125 on channel 13 by the helper','Nota 32, el ayudante la manda a Traktor como nota 125 por el canal 13']},
+  goff:{num:27,name:['Rest of the K3','Resto de la K3'],layer:'green',
+    func:['Does nothing in the green layer and stays dark, so nothing gets hit by accident. LAYER takes you back to the red layer.','No hace nada en la capa verde y se queda apagado, para no apretar algo por accidente. LAYER te regresa a la capa roja.'],
+    shift:null, midi:['Swallowed by the helper','Se lo traga el ayudante']}
+};
+const ORDER = ['filt','loop','fader','play','sync','reset','dest','layer','brL','brR','shift','stemk','acapk','instk','stemb','acapb','instb','j4','j32','fxk','fxb','bank','unit','volc','cuec','clock','goff'];
+const BANKS = [
+  {name:['Techno','Techno'], col:C.rd, A:['Filter:92','Delay T3','Flanger'], B:['Beatmasher','Ringmod','Digital LoFi'], start:true},
+  {name:['Melodic techno','Techno melódico'], col:C.bl, A:['Filter:92 LFO','Tape Delay','Phaser Flux'], B:['Mulholland Drive','Ramp Delay','Flanger Flux']},
+  {name:['Afro house','Afro house'], col:C.or, A:['Filter Pulse','Delay','Phaser Pulse'], B:['Auto Bouncer','BeatSlicer','Tape Delay']}
+];
+
+/* ---- controls: id, type, x, y, info red/blue, caption [en,es] red/blue, led red/blue [colour, level] ---- */
+const X = [80,160,240,320], ABn = ['A','A','B','B'], UN = [1,3,4,2];
+const deckC = c => c < 2 ? C.rd : C.bl;
+const CT = [];
+const add = o => CT.push(o);
+const same = (en, es) => [[en,es],[en,es]];
+['filt','loop','loop','filt'].forEach((k,c) => { const n = k === 'filt' ? 'FILTER' : 'LOOP', ne = k === 'filt' ? 'FILTRO' : 'LOOP';
+  add({id:'e'+c,t:'enc',x:X[c],y:62,r:k,b:k,cap:same(n+' '+ABn[c], ne+' '+ABn[c])}); });
+const stemN = [['DRUMS','BATERÍA'],['BASS','BAJO'],['MELODY','MELODÍA'],['VOCALS','VOZ']];
+const stemC = [C.or,C.vi,C.gr,C.lb];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+  let rk, rcap, bcap = [['U'+UN[c]+' FX'+(r+1),'U'+UN[c]+' FX'+(r+1)]];
+  if (r < 2) { const s = stemN[r*2 + (c & 1)]; rk = 'stemk'; rcap = [s[0]+' '+ABn[c], s[1]+' '+ABn[c]]; }
+  else if (c % 2 === 0) { rk = 'acapk'; rcap = ['ACAPELLA '+ABn[c],'ACAPELLA '+ABn[c]]; }
+  else { rk = 'instk'; rcap = ['INSTR. '+ABn[c],'INSTRUM. '+ABn[c]]; }
+  add({id:'k'+r+c,t:'pot',x:X[c],y:140+65*r,r:rk,b:'fxk',cap:[rcap,bcap[0]]});
+}
+for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+  let rk, rcap, rled = null;
+  if (r < 2) { const i = r*2 + (c & 1), s = stemN[i]; rk = 'stemb'; rcap = [s[0]+' '+ABn[c], s[1]+' '+ABn[c]]; rled = [stemC[i], 1]; }
+  else if (c % 2 === 0) { rk = 'acapb'; rcap = ['ACAP. '+ABn[c],'ACAP. '+ABn[c]]; }
+  else { rk = 'instb'; rcap = ['INSTR. '+ABn[c],'INSTR. '+ABn[c]]; }
+  add({id:'b'+r+c,t:'btn',x:X[c],y:332+34*r,r:rk,b:'fxb',cap:[rcap,['FX'+(r+1)+' U'+UN[c],'FX'+(r+1)+' U'+UN[c]]],led:[rled,[deckC(c),.28]]});
+}
+for (let c = 0; c < 4; c++) add({id:'f'+c,t:'fader',x:X[c],y:430,r:'fader',b:'fader',cap:same('FX U'+UN[c],'FX U'+UN[c])});
+const sgn = c => (c & 1) ? '+' : '–';
+for (let c = 0; c < 4; c++) {
+  add({id:'m0'+c,t:'pad',x:X[c],y:648,r:'j4',b:'bank',cap:[[sgn(c)+'4 '+ABn[c],sgn(c)+'4 '+ABn[c]],['BANK U'+UN[c],'BANCO U'+UN[c]]],led:[[deckC(c),1],[C.rd,1]]});
+  add({id:'m1'+c,t:'pad',x:X[c],y:690,r:'j32',b:'unit',cap:[[sgn(c)+'32 '+ABn[c],sgn(c)+'32 '+ABn[c]],['U'+UN[c]+' OFF/ON','U'+UN[c]+' APAGAR']],led:[[deckC(c),1],[deckC(c),.28]]});
+  const ps = c === 0 || c === 3, k3 = ps ? 'play' : 'sync';
+  add({id:'m2'+c,t:'pad',x:X[c],y:732,r:k3,b:k3,cap:same((ps?'PLAY ':'SYNC ')+ABn[c],(ps?'PLAY ':'SYNC ')+ABn[c]),led:[[ps?C.gr:C.bl,1],[ps?C.gr:C.bl,1]]});
+  const rs = c === 0 || c === 3, k4 = rs ? 'reset' : 'dest';
+  add({id:'m3'+c,t:'pad',x:X[c],y:774,r:k4,b:k4,cap:[[(rs?'RESET ':'FX DEST ')+ABn[c],(rs?'RESET ':'FX DEST ')+ABn[c]],[(rs?'RESET ':'FX DEST ')+ABn[c],(rs?'RESET ':'DESTINO ')+ABn[c]]],led:[[deckC(c),1],[deckC(c),1]]});
+}
+add({id:'layer',t:'btn',x:X[0],y:834,r:'layer',b:'layer',cap:same('LAYER','LAYER'),led:[[C.rd,1],[C.bl,1]]});
+add({id:'brL',t:'enc',x:X[1],y:834,r:'brL',b:'brL',cap:same('FOLDERS','CARPETAS'),small:1});
+add({id:'brR',t:'enc',x:X[2],y:834,r:'brR',b:'brR',cap:same('TRACKS','CANCIONES'),small:1});
+add({id:'shift',t:'btn',x:X[3],y:834,r:'shift',b:'shift',cap:same('SHIFT','SHIFT'),led:[[C.rd,.35],[C.rd,.35]]});
+/* green layer: only fader 1, matrix column 1 rows 1-2, LAYER and SHIFT; everything else is dark */
+const GK = {f0:['volc',['DECK C VOL','VOL DECK C'],null], m00:['cuec',['CUE C','CUE C'],[C.gr,.28]], m10:['clock',['CLOCK SYNC','SYNC CLOCK'],[C.bl,.28]],
+  layer:['layer',['LAYER','LAYER'],[C.gr,1]], shift:['shift',['SHIFT','SHIFT'],[C.rd,.35]]};
+CT.forEach(o => { const g = GK[o.id]; o.g = g ? g[0] : 'goff'; o.cap.push(g ? g[1] : ['','']);
+  if (g && g[2]) { o.led = o.led || [null,null]; o.led[2] = g[2]; } else if (o.led) o.led[2] = null; });
+
+let lang = 'en';
+try { const s = localStorage.getItem('k3-lang'); if (s === 'en' || s === 'es') lang = s; } catch (e) {}
+const L = () => lang === 'en' ? 0 : 1, T = k => UI[k][L()];
+const state = {layer:'red', shift:false, sel:'filt', id:'e0'};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const li = () => state.layer === 'red' ? 0 : state.layer === 'blue' ? 1 : 2;
+const infoOf = o => [o.r, o.b, o.g][li()];
+
+function ctlSvg(o){
+  const k = infoOf(o), it = INFO[k], cap = esc(o.cap[li()][L()]), led = o.led && o.led[li()];
+  const cls = 'ctl' + (it.shift || k === 'shift' ? ' has-shift' : '') + (k === state.sel ? ' sel' : '');
+  const head = `<g class="${cls}" data-id="${o.id}" tabindex="0" role="button" aria-label="${esc(it.name[L()])}: ${cap}">`;
+  const ledr = (x,y,w,h) => led ? `<rect class="led" x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="3" fill="${led[0]}" opacity="${led[1] === 1 ? .62 : led[1]}"/>` : '';
+  if (o.t === 'enc') { const R = o.small ? 17 : 20;
+    return head + `<circle class="hit" cx="${o.x}" cy="${o.y}" r="${R+8}"/><circle class="encring" cx="${o.x}" cy="${o.y}" r="${R+5}"/><circle class="knob" cx="${o.x}" cy="${o.y}" r="${R}"/><line class="tick" x1="${o.x}" y1="${o.y-R+3}" x2="${o.x}" y2="${o.y-R+10}"/><text class="lbl" x="${o.x}" y="${o.y+R+(o.small?20:18)}">${cap}</text></g>`; }
+  if (o.t === 'pot') return head + `<circle class="hit" cx="${o.x}" cy="${o.y}" r="24"/><circle class="knob" cx="${o.x}" cy="${o.y}" r="17"/><line class="tick" x1="${o.x}" y1="${o.y-14}" x2="${o.x}" y2="${o.y-7}"/><text class="lbl" x="${o.x}" y="${o.y+30}">${cap}</text></g>`;
+  if (o.t === 'fader') return head + `<rect class="hit" x="${o.x-22}" y="${o.y-6}" width="44" height="180" rx="4"/><rect class="slot" x="${o.x-2}" y="${o.y}" width="4" height="150" rx="2"/><rect class="fcap btn" x="${o.x-16}" y="${o.y+118}" width="32" height="18" rx="2"/><line class="fline" x1="${o.x-13}" y1="${o.y+127}" x2="${o.x+13}" y2="${o.y+127}"/><text class="lbl" x="${o.x}" y="${o.y+166}">${cap}</text></g>`;
+  const w = o.t === 'pad' ? 66 : 62, h = o.t === 'pad' ? 36 : 28, x = o.x - w/2, y = o.y - h/2;
+  return head + `<rect class="hit" x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="5"/><rect class="btn" x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.t === 'pad' ? 5 : 4}"/>${ledr(x,y,w,h)}<text class="cap" x="${o.x}" y="${o.y+3.5}">${cap}</text></g>`;
+}
+function device(){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 910" class="device" role="img" aria-label="${esc(T('title'))}">
+<rect class="body" x="1" y="1" width="398" height="908" rx="20"/>
+<rect class="plate" x="22" y="309" width="356" height="112" rx="8"/><rect class="plate" x="22" y="620" width="356" height="178" rx="8"/>
+${CT.map(ctlSvg).join('')}
+<text class="brand" x="200" y="886">XONE:K3</text><text class="brand2" x="200" y="900">TRAKTOR · ${esc(T(state.layer).toUpperCase())}</text></svg>`;
+  const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
+  $('#devbox').innerHTML = svg;
+  if (f) { const g = $(`#devbox [data-id="${f}"]`); if (g) g.focus(); }
+}
+
+function staticText(){
+  document.documentElement.lang = lang;
+  document.title = lang === 'en' ? 'Xone K3 in Traktor' : 'Xone K3 en Traktor';
+  $$('[data-t]').forEach(el => { if (el.dataset.html) el.innerHTML = T(el.dataset.t); else el.textContent = T(el.dataset.t); });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('#layergroup').setAttribute('aria-label', 'LAYER');
+  $('#bankrow').innerHTML = BANKS.map(b => `<div class="bank"><h3><span class="sw" style="background:${b.col}"></span>${esc(b.name[L()])}</h3>` +
+    (b.start ? `<div class="chip both">${esc(T('start'))}</div>` : '') +
+    `<dl><dt>${esc(T('combA'))}</dt><dd>${esc(b.A.join(' · '))}</dd><dt>${esc(T('combB'))}</dt><dd>${esc(b.B.join(' · '))}</dd></dl></div>`).join('');
+  let last = null, rows = '';
+  ORDER.forEach(k => { const it = INFO[k];
+    if (it.layer !== last) { rows += `<tr class="grp ${it.layer}"><td colspan="4">${esc(GROUPS[it.layer][L()])}</td></tr>`; last = it.layer; }
+    rows += `<tr data-info="${k}"><td class="n">${it.num}</td><td class="c">${esc(it.name[L()])}</td><td>${esc(it.func[L()])}</td><td class="s ${it.shift ? '' : 'none'}">${esc(it.shift ? it.shift[L()] : '—')}</td></tr>`;
+  });
+  $('#tbody').innerHTML = rows;
+}
+
+function render(){
+  document.body.classList.toggle('shift-on', state.shift);
+  document.body.classList.toggle('layer-blue', state.layer === 'blue');
+  document.body.classList.toggle('layer-green', state.layer === 'green');
+  $('#shiftbtn').setAttribute('aria-pressed', state.shift);
+  $$('#layergroup button').forEach(b => b.setAttribute('aria-pressed', b.dataset.layer === state.layer));
+  device();
+  $$('#tbody tr[data-info]').forEach(tr => tr.classList.toggle('sel', tr.dataset.info === state.sel));
+  const it = INFO[state.sel], i = L(), o = CT.find(c => c.id === state.id);
+  const chip = it.layer === 'both' ? `<span class="chip both">${esc(T('both'))}</span>` : `<span class="chip">${esc(T(it.layer))}</span>`;
+  let h = `<h2><span class="num">${it.num}</span>${esc(it.name[i])}</h2><div>${chip}</div>`;
+  if (o && infoOf(o) === state.sel) h += `<p class="this">${esc(T('thisone'))}: ${esc(o.cap[li()][i])}</p>`;
+  if (state.sel === 'fxk' || state.sel === 'fxb' || state.sel === 'fader' || state.sel === 'bank' || state.sel === 'unit')
+    h += `<div class="tag" style="color:var(--muted)">${esc(T('units'))}</div><div class="minigrid">${UN.map((u,c) => `<div class="${o && o.x === X[c] ? 'on' : ''}">U${u} · ${ABn[c]}</div>`).join('')}</div>`;
+  h += `<p class="fn"><span class="tag">${esc(T('what'))}</span>${esc(it.func[i])}</p>`;
+  h += it.shift ? `<p class="sh"><span class="tag">${esc(T('withshift'))}</span>${esc(it.shift[i])}</p>` : `<p class="sh none"><span class="tag">${esc(T('withshift'))}</span>${esc(T('noshift'))}</p>`;
+  h += `<div class="midi">MIDI: ${esc(it.midi[i])}</div>`;
+  $('#panel').innerHTML = h;
+}
+
+function pick(id){
+  const o = CT.find(c => c.id === id); if (!o) return;
+  const k = infoOf(o);
+  if (k === 'layer') state.layer = state.layer === 'green' ? 'red' : state.shift ? 'green' : state.layer === 'red' ? 'blue' : 'red';
+  if (k === 'shift') state.shift = !state.shift;
+  state.id = id; state.sel = k; render();
+}
+function setLayer(l){ state.layer = l; const o = CT.find(c => c.id === state.id); if (o) state.sel = infoOf(o); render(); }
+function setLang(l){ lang = l; try { localStorage.setItem('k3-lang', l); } catch (e) {} staticText(); render(); }
+
+$('#devbox').addEventListener('click', e => { const g = e.target.closest('.ctl'); if (g) pick(g.dataset.id); });
+$('#devbox').addEventListener('keydown', e => { const g = e.target.closest('.ctl'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.id); } });
+$('#shiftbtn').addEventListener('click', () => { state.shift = !state.shift; render(); });
+$$('#layergroup button').forEach(b => b.addEventListener('click', () => setLayer(b.dataset.layer)));
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('#tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-info]'); if (!tr) return;
+  const k = tr.dataset.info, it = INFO[k];
+  if (it.layer !== 'both') state.layer = it.layer;
+  const o = CT.find(c => infoOf(c) === k); state.id = o ? o.id : null; state.sel = k; render();
+  $('#devbox').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); });
+staticText(); render();
+}
+</script>
+</body></html>

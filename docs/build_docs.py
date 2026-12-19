@@ -7,7 +7,7 @@ Outputs (in this folder):
 The diagram is an original, simplified drawing of the console (no Numark photos or artwork).
 Control names and numbering come from the official manual
 "Mixstream Pro, Mixstream Pro+, Mixstream Pro Go - User Guide v3.3.0" (Top Panel, numbers 1-35).
-What each control does comes from tools/build_tsi.py (mapping v20) and translator/translator.py.
+What each control does comes from tools/build_tsi.py (mapping v1) and translator/translator.py.
 
 Usage: python3 docs/build_docs.py
 """
@@ -494,7 +494,7 @@ footer a{color:var(--accent)}
 # ---------------------------------------------------------------------------
 UI = {
     'title': ('Numark Mixstream Pro Go in Traktor', 'Numark Mixstream Pro Go en Traktor'),
-    'eyebrow': ('Mapping v20 · Traktor Pro 4', 'Mapeo v20 · Traktor Pro 4'),
+    'eyebrow': ('Mapping v1 · Traktor Pro 4', 'Mapeo v1 · Traktor Pro 4'),
     'lede': ('Tap any control on the console to see what it does in Traktor. Turn on <b>Shift</b> to see the secondary functions, and switch the pad mode to see what each pad does. Control names and numbers come from the official Mixstream manual.',
              'Toca cualquier control de la consola para ver qué hace en Traktor. Prende <b>Shift</b> para ver las funciones secundarias y cambia el modo de pads para ver qué hace cada pad. Los nombres y números son los del manual oficial de la Mixstream.'),
     'hint': ('Blue = normal function · Amber = with Shift. You can also press SHIFT and the pad mode buttons on the drawing.',
