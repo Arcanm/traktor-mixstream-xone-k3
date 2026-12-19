@@ -1,0 +1,23 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ruff (lint, format; Python 3.9 syntax from pyproject.toml)
+        run: |
+          python3 -m pip install --quiet ruff
+          ruff check .
+          ruff format --check .
+      - name: Python compiles
+        run: python3 -m compileall -q mixstream-pro-go xone-k3
+      - name: ShellCheck
+        run: shellcheck install.sh uninstall.sh mixstream-pro-go/tools/*.sh xone-k3/tools/*.sh

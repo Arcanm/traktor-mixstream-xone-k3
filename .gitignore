@@ -1,0 +1,7 @@
+# Local files that don't belong in the repo (Traktor backups, NI factory templates, logs, manuals)
+privado/
+*.log
+__pycache__/
+.ruff_cache/
+.venv/
+.DS_Store

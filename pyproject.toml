@@ -1,0 +1,40 @@
+# Lint and format settings for the Python scripts (https://docs.astral.sh/ruff/).
+# Check:  ruff check . && ruff format --check .
+# The scripts run on the macOS system Python (3.9), so keep them 3.9-compatible.
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "N",        # naming
+    "UP",       # modern syntax
+    "B",        # likely bugs
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "PIE", "RET", "ISC",
+    "PL",       # pylint
+    "RUF",
+    "D",        # docstrings
+]
+ignore = [
+    "D203", "D213",  # docstring layout: summary on the first line, no blank line before a class docstring
+    "PLR2004",       # MIDI note / CC numbers are the domain here; they are named where it helps
+    "RUF001", "RUF002", "RUF003",  # × and – are intended in text
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The two helpers run all the time on stage. They keep their proven structure (module state, one main loop);
+# their complexity is reviewed by hand instead.
+"*/helper/k3_helper.py" = ["PLW0603", "PLR0911", "PLR0912", "PLR0915", "C901", "N806"]
+"*/translator/translator.py" = ["PLR0912", "PLR0915", "C901", "N806"]
+# Generators full of tables and one-off build steps.
+"*/tools/build_*.py" = ["PLR0913", "PLR0917", "PLR0912", "PLR0915", "C901"]
+"*/docs/build_docs.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917", "C901", "E501"]
