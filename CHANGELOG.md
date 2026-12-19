@@ -3,7 +3,7 @@
 Each mapping keeps its own version number, written in its file name and in the device name Traktor shows in the
 Controller Manager. Releases of the repo (tags `vX.Y.Z`) list the mapping versions they contain.
 
-## 1.0.0 (2026-12-19): Mixstream Pro Go v1 · Xone:K3 v1
+## 1.0.0 (2026-12-18): Mixstream Pro Go v1 · Xone:K3 v1
 
 First public release.
 

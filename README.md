@@ -10,19 +10,21 @@ Use them together (that's how they were made) or on their own.
 | **Numark Mixstream Pro Go** | Mixer, browser, platters with scratch, pitch, 4 pad modes × 2 banks, effects, LEDs. Not the touchscreen. | [README](mixstream-pro-go/README.md) · [controls](mixstream-pro-go/REFERENCE.md) |
 | **Allen & Heath Xone:K3** | Red layer: stems. Blue layer: effects. Green layer: Deck C live input (drum machine, turntable). | [README](xone-k3/README.md) · [controls](xone-k3/REFERENCE.md) |
 
-Each controller has an **interactive map**: download the repo and open `mixstream-pro-go/docs/index.html` or
-`xone-k3/docs/index.html` in your browser. Tap a control to see what it does (English and Spanish).
+Each controller has an **interactive map** you can open online: [Mixstream Pro Go](https://arcanm.github.io/traktor-mixstream-xone-k3/mixstream-pro-go/docs/)
+· [Xone:K3](https://arcanm.github.io/traktor-mixstream-xone-k3/xone-k3/docs/). Tap a control to see what it does
+(English and Spanish).
 
 ## What you need
 
-- A Mac (tested on Apple Silicon) with **Traktor Pro 4** (tested with 4.5.1), opened at least once.
+- A Mac (tested on Apple Silicon) with **Traktor Pro 4** (tested with 4.5.1 and 4.6), opened at least once.
 - **Python 3.** If `python3` doesn't work in Terminal, run `xcode-select --install` first.
 - The controllers connected by USB, straight to the Mac. The Mixstream must be in computer mode
   (on its screen, tap the computer icon in the top bar).
 
 ## Install
 
-1. Download the repo: green **Code** button > **Download ZIP**, and unzip it. Or `git clone` it.
+1. Download the [latest release](https://github.com/Arcanm/traktor-mixstream-xone-k3/releases/latest):
+   **Source code (zip)**, and unzip it. Or `git clone` the repo.
 2. Open Terminal in that folder and run:
    ```bash
    ./install.sh                 # both controllers
@@ -65,7 +67,8 @@ backup over your `Traktor Settings.tsi`).
 | `install.sh`, `uninstall.sh` | Installer and uninstaller (macOS). |
 | `mixstream-pro-go/` | Mixstream mapping, its translator, docs and build tools. |
 | `xone-k3/` | Xone:K3 mapping, its helper, docs and build tools. |
-| `docs/` | Images used by the READMEs. |
+| `index.html`, `.nojekyll` | Home page of the online maps (GitHub Pages, served from `main`). |
+| `docs/` | Images used by the READMEs and the home page. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Versions. Each mapping has its own number, shown in its file name and in Traktor. |
 | [`AGENTS.md`](AGENTS.md) | Notes for AI coding agents (and developers) working on this repo. |
 | `pyproject.toml`, `.github/` | Code style settings and the lint check that runs on every push. |

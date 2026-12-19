@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traktor Pro 4 mappings: Mixstream Pro Go + Xone:K3</title>
+<meta name="description" content="Free Traktor Pro 4 mappings for the Numark Mixstream Pro Go and the Allen &amp; Heath Xone:K3 on macOS. Interactive maps of every control.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* GitHub Pages landing page: links to the two interactive maps. Same look as the maps. */
+:root{
+  --bg:#e9edf1; --surface:#ffffff; --fg:#13171c; --muted:#5a6573; --line:#d3d9e0; --accent:#c8262b;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1114; --surface:#161a1f; --fg:#e6ebf0; --muted:#97a2ae; --line:#29303a; --accent:#ff6b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:40px max(16px,4vw) 56px;display:grid;gap:28px}
+.eyebrow{font:600 15px var(--f-display);color:var(--accent);margin:0}
+h1{font:700 clamp(32px,5vw,50px)/1.05 var(--f-display);margin:4px 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.lede b{color:var(--fg);font-weight:600}
+.cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;
+  grid-template-rows:auto 1fr;color:inherit;text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.card div{padding:16px 18px 18px}
+.card h2{font:700 26px/1.1 var(--f-display);margin:0 0 6px}
+.card p{margin:0;color:var(--muted)}
+.card .go{display:inline-block;margin-top:10px;font:600 16px var(--f-display);color:var(--accent)}
+.facts{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.facts h2{font:700 24px var(--f-display);margin:0 0 6px}
+.facts ul{margin:0;padding-left:20px}
+.facts li+li{margin-top:4px}
+a{color:var(--accent)}
+footer{color:var(--muted);font-size:14px}
+</style></head>
+<body><main class="wrap">
+<header>
+  <p class="eyebrow">Traktor Pro 4 · macOS · free and open source</p>
+  <h1>Mixstream Pro Go + Xone:K3 in Traktor</h1>
+  <p class="lede">Free mappings for the <b>Numark Mixstream Pro Go</b> and the <b>Allen &amp; Heath Xone:K3</b>.
+    Open a map and tap any control to see what it does (English and Spanish).</p>
+</header>
+<section class="cards" aria-label="Interactive maps">
+  <a class="card" href="mixstream-pro-go/docs/">
+    <img src="docs/images/mixstream-map.png" alt="Interactive map of the Mixstream Pro Go mapping" width="1280" height="900">
+    <div><h2>Numark Mixstream Pro Go</h2>
+      <p>Mixer, browser, platters with scratch, pitch, 4 pad modes × 2 banks, effects and LEDs.</p>
+      <span class="go">Open the map →</span></div>
+  </a>
+  <a class="card" href="xone-k3/docs/">
+    <img src="docs/images/xone-k3-map.png" alt="Interactive map of the Xone:K3 mapping" width="1280" height="900">
+    <div><h2>Allen &amp; Heath Xone:K3</h2>
+      <p>Red layer: stems. Blue layer: effects with banks. Green layer: Deck C live input (drum machine, turntable).</p>
+      <span class="go">Open the map →</span></div>
+  </a>
+</section>
+<section class="facts">
+  <h2>Before you download</h2>
+  <ul>
+    <li><b>macOS only.</b> Installing is one command in Terminal.</li>
+    <li>Each controller needs a small helper program running in the background: Traktor can't read the Mixstream's
+      platters or set the K3's colours, so the helper translates in between. It is open source: you can read every line.</li>
+    <li>Tested with Traktor Pro 4.5.1 and 4.6.</li>
+  </ul>
+  <p><a href="https://github.com/Arcanm/traktor-mixstream-xone-k3/releases/latest">Download the latest release</a> ·
+    <a href="https://github.com/Arcanm/traktor-mixstream-xone-k3#install">How to install</a> ·
+    <a href="https://github.com/Arcanm/traktor-mixstream-xone-k3">Source code</a></p>
+</section>
+<footer>MIT license. Numark, Mixstream and Engine DJ are trademarks of inMusic; Xone is a trademark of Allen &amp; Heath;
+  Traktor is a trademark of Native Instruments. Not affiliated with or endorsed by any of them.</footer>
+</main></body></html>

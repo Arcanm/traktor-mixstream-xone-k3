@@ -9,10 +9,10 @@ A three-layer mapping made to sit next to the Mixstream (it also works on its ow
 - **Green · Deck C** (SHIFT + LAYER). Volume and headphone cue of Deck C as a Live Input (a drum machine, a
   turntable) and a MIDI Clock resync button.
 
-[![Interactive map of the Xone:K3 mapping](../docs/images/xone-k3-map.png)](docs/index.html)
+[![Interactive map of the Xone:K3 mapping](../docs/images/xone-k3-map.png)](https://arcanm.github.io/traktor-mixstream-xone-k3/xone-k3/docs/)
 
-**What each control does:** open the [interactive map](docs/index.html) in your browser (download the repo first;
-GitHub only shows the code), or read the [control reference](REFERENCE.md).
+**What each control does:** open the [interactive map](https://arcanm.github.io/traktor-mixstream-xone-k3/xone-k3/docs/)
+(online, or `docs/index.html` in the downloaded repo), or read the [control reference](REFERENCE.md).
 
 ## Install
 

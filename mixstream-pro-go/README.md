@@ -3,10 +3,10 @@
 Turns the Mixstream Pro Go into a full Traktor controller: mixer, browser, platters with scratch, pitch, the
 four pad modes with two banks each, effects and LEDs. Only the touchscreen doesn't work (it is Engine DJ only).
 
-[![Interactive map of the Mixstream Pro Go mapping](../docs/images/mixstream-map.png)](docs/index.html)
+[![Interactive map of the Mixstream Pro Go mapping](../docs/images/mixstream-map.png)](https://arcanm.github.io/traktor-mixstream-xone-k3/mixstream-pro-go/docs/)
 
-**What each control does:** open the [interactive map](docs/index.html) in your browser (download the repo first;
-GitHub only shows the code), or read the [control reference](REFERENCE.md).
+**What each control does:** open the [interactive map](https://arcanm.github.io/traktor-mixstream-xone-k3/mixstream-pro-go/docs/)
+(online, or `docs/index.html` in the downloaded repo), or read the [control reference](REFERENCE.md).
 
 ## Install
 

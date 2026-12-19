@@ -90,6 +90,8 @@ Each mapping has its own version, starting at v1. A version lives in four places
   deviceScaleFactor 2). Retake them when a map changes.
 - Control names on the Mixstream come from Numark's *User Guide v3.3.0* (Top Panel numbers 1–35). Don't invent
   controls; check the manual and Native Instruments' Traktor documentation.
+- The maps are online through GitHub Pages (branch `main`, folder `/`): the root `index.html` is the home page and
+  links to `<folder>/docs/`. `.nojekyll` makes Pages serve the files as they are. Keep links relative.
 - All docs are in English. The interactive maps have an English / Spanish switch; keep both languages in sync.
 
 ## Testing without the hardware
